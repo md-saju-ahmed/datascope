@@ -78,31 +78,33 @@ export function PublicHeader({ user }: { user: CurrentUser | null }) {
           aria-label="Public Navigation"
           className="hidden flex-1 items-center justify-between gap-4 pl-6 md:flex"
         >
-          {isLanding ? (
-            <div
-              className={cn(
-                'mx-auto items-center gap-5 whitespace-nowrap text-[15px] font-medium text-slate-600 lg:gap-8 dark:text-slate-300',
-                user ? 'hidden lg:flex' : 'flex',
-              )}
-            >
-              {landingSections.map((item) => (
+          <div
+            className={cn(
+              'mx-auto items-center gap-5 whitespace-nowrap text-[15px] font-medium text-slate-600 lg:gap-8 dark:text-slate-300',
+              user ? 'hidden lg:flex' : 'flex',
+            )}
+          >
+            {landingSections.map((item) => {
+              const href = isLanding ? item.href : `/${item.href}`;
+              return isLanding ? (
                 <a
                   key={item.href}
-                  href={item.href}
+                  href={href}
                   className="transition-colors hover:text-[#0f766e] dark:hover:text-teal-400"
                 >
                   {item.label}
                 </a>
-              ))}
-            </div>
-          ) : (
-            <Link
-              href="/"
-              className="whitespace-nowrap text-[15px] font-medium text-slate-600 transition-colors hover:text-[#0f766e] dark:text-slate-300 dark:hover:text-teal-400"
-            >
-              Overview
-            </Link>
-          )}
+              ) : (
+                <Link
+                  key={item.href}
+                  href={href}
+                  className="transition-colors hover:text-[#0f766e] dark:hover:text-teal-400"
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
 
           <div className="flex shrink-0 items-center gap-3 whitespace-nowrap lg:gap-5">
             {user ? (
@@ -223,11 +225,12 @@ export function PublicHeader({ user }: { user: CurrentUser | null }) {
                     Overview
                   </Link>
 
-                  {isLanding &&
-                    landingSections.map((item) => (
+                  {landingSections.map((item) => {
+                    const href = isLanding ? item.href : `/${item.href}`;
+                    return isLanding ? (
                       <a
                         key={item.href}
-                        href={item.href}
+                        href={href}
                         onClick={() => {
                           setOpen(false);
                         }}
@@ -235,7 +238,19 @@ export function PublicHeader({ user }: { user: CurrentUser | null }) {
                       >
                         {item.label}
                       </a>
-                    ))}
+                    ) : (
+                      <Link
+                        key={item.href}
+                        href={href}
+                        onClick={() => {
+                          setOpen(false);
+                        }}
+                        className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                      >
+                        {item.label}
+                      </Link>
+                    );
+                  })}
 
                   {user ? (
                     <>

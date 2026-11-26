@@ -19,7 +19,7 @@ export function PublicShellFrame({ children }: { children: ReactNode }) {
       >
         {children}
       </main>
-      <Footer variant={isLanding ? 'landing' : 'default'} />
+      <Footer variant="landing" />
     </>
   );
 }
