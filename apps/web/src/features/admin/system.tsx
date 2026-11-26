@@ -17,9 +17,14 @@ export function SystemSettings() {
     [message, setMessage] = useState('');
   return (
     <section className="max-w-3xl space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold">System settings</h1>
-        <p className="mt-3 text-muted-foreground">
+      <header className="border-b border-border pb-6">
+        <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-primary">
+          Platform Governance
+        </p>
+        <h1 className="text-2xl font-semibold tracking-tight text-[#0b1c30] dark:text-foreground sm:text-3xl">
+          System settings
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
           These settings affect registration and selected-record exports across
           the platform.
         </p>
@@ -33,7 +38,11 @@ export function SystemSettings() {
       >
         Refresh system settings
       </Button>
-      {message && <p role="status">{message}</p>}
+      {message && (
+        <p role="status" className="text-sm font-medium text-primary">
+          {message}
+        </p>
+      )}
       {result.isError ? (
         <DataFailure
           error={result.error}
@@ -68,7 +77,7 @@ function SettingsForm({
     [limit, setLimit] = useState(String(initial['exports.max_selected_rows'])),
     [update] = useUpdateSettingsMutation();
   return (
-    <div className="rounded-xl border border-border bg-surface p-5">
+    <div className="rounded-2xl border border-border bg-surface p-6 shadow-2xs">
       <ActionForm
         submit="Save system settings"
         complete={saved}
@@ -82,7 +91,7 @@ function SettingsForm({
           ).unwrap();
         }}
       >
-        <label className="flex min-h-11 items-center gap-3 text-sm">
+        <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-[#0b1c30] dark:text-foreground">
           <input
             type="checkbox"
             className="size-5"

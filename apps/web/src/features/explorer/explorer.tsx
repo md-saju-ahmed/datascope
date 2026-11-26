@@ -18,6 +18,13 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { datasetSlice } from '@/store/slices/dataset-slice';
 import { DataLoading, DataFailure } from '@/features/datasets/data-state';
 import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { RecordTable } from '@/components/data-table/record-table';
 import { readExplorerQuery, writeExplorerQuery } from './url-state';
 import { RecordPeek } from './record-peek';
@@ -56,26 +63,30 @@ export function Explorer({
   const metadata = dataset.currentData?.data ?? initialDataset;
   return (
     <section className="min-w-0 space-y-6">
-      <header>
-        <Link className="text-sm text-primary underline" href="/datasets">
+      <header className="rounded-2xl border border-border bg-surface p-6 shadow-2xs">
+        <Link
+          className="inline-flex items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+          href="/datasets"
+        >
           Dataset Library
         </Link>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
+          <div className="min-w-0">
+            <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-primary">
               Data Explorer
             </p>
-            <h1 className="break-words text-2xl font-semibold">
+            <h1 className="break-words text-2xl font-semibold tracking-tight text-[#0b1c30] dark:text-foreground sm:text-3xl">
               {metadata.name}
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
               {BigInt(metadata.recordCount).toLocaleString('en-US')} records /{' '}
-              {metadata.effectivePermission} access
+              <span className="capitalize">{metadata.effectivePermission}</span>{' '}
+              access
             </p>
           </div>
           <Link
             href={`/datasets/${datasetId}/fields`}
-            className="text-sm text-primary underline"
+            className="inline-flex min-h-10 items-center rounded-lg border border-border bg-surface px-3.5 text-sm font-medium text-primary transition-colors hover:bg-muted"
           >
             Field information
           </Link>
@@ -300,11 +311,11 @@ function ExplorerResults({
           >
             Refresh records
           </Button>
-          <details className="rounded-md border border-border bg-surface px-4 py-2">
-            <summary className="cursor-pointer text-sm font-medium">
+          <details className="rounded-xl border border-border bg-surface px-4 py-2 shadow-2xs">
+            <summary className="cursor-pointer text-sm font-medium text-[#0b1c30] dark:text-foreground">
               Columns
             </summary>
-            <div className="mt-3 grid max-h-72 gap-2 overflow-y-auto pb-2">
+            <div className="mt-3 grid max-h-72 gap-2 overflow-y-auto pb-2 scrollbar-sleek">
               {[
                 { fieldKey: 'id', label: 'Record ID' },
                 ...fields.filter((f) => f.isVisible),
@@ -342,8 +353,8 @@ function ExplorerResults({
               })}
             </div>
           </details>
-          <details className="rounded-md border border-border bg-surface px-4 py-2">
-            <summary className="cursor-pointer text-sm font-medium">
+          <details className="rounded-xl border border-border bg-surface px-4 py-2 shadow-2xs">
+            <summary className="cursor-pointer text-sm font-medium text-[#0b1c30] dark:text-foreground">
               Sort priority
             </summary>
             <div className="mt-3 space-y-3 pb-2">
@@ -394,47 +405,54 @@ function ExplorerResults({
                   </Button>
                 </div>
               ))}
-              <label className="block text-sm">
-                Add sort field
-                <select
-                  aria-label="Add sort field"
+              <div className="flex flex-wrap items-center gap-3 text-sm">
+                <span className="font-medium text-muted-foreground">
+                  Add sort field
+                </span>
+                <Select
                   value=""
                   disabled={query.sort.length === 3}
-                  onChange={(event) => {
-                    if (event.target.value)
+                  onValueChange={(value) => {
+                    if (value)
                       change({
                         ...query,
                         page: 1,
                         sort: [
                           ...query.sort,
-                          { field: event.target.value, direction: 'asc' },
+                          { field: value, direction: 'asc' },
                         ],
                       });
                   }}
-                  className="ml-3 min-h-10 max-w-full rounded border border-border bg-surface p-2"
                 >
-                  <option value="">Choose field</option>
-                  {[
-                    { fieldKey: 'id', label: 'Record ID', isSortable: true },
-                    ...fields.filter((f) => f.isVisible),
-                  ]
-                    .filter(
-                      (f) =>
-                        f.isSortable &&
-                        !query.sort.some((s) => s.field === f.fieldKey),
-                    )
-                    .map((f) => (
-                      <option key={f.fieldKey} value={f.fieldKey}>
-                        {f.label}
-                      </option>
-                    ))}
-                </select>
-              </label>
+                  <SelectTrigger
+                    aria-label="Add sort field"
+                    className="w-56 max-w-full"
+                  >
+                    <SelectValue placeholder="Choose field" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {[
+                      { fieldKey: 'id', label: 'Record ID', isSortable: true },
+                      ...fields.filter((f) => f.isVisible),
+                    ]
+                      .filter(
+                        (f) =>
+                          f.isSortable &&
+                          !query.sort.some((s) => s.field === f.fieldKey),
+                      )
+                      .map((f) => (
+                        <SelectItem key={f.fieldKey} value={f.fieldKey}>
+                          {f.label}
+                        </SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           </details>
         </div>
       )}
-      <p role="status" className="text-sm text-muted-foreground">
+      <p role="status" className="text-sm font-medium text-muted-foreground">
         {result.isFetching
           ? 'Loading records...'
           : data
@@ -448,13 +466,13 @@ function ExplorerResults({
       {!data ? (
         <DataLoading variant="table" />
       ) : !data.data.length ? (
-        <div className="rounded-xl border border-dashed border-border p-10">
-          <h2 className="text-lg font-semibold">
+        <div className="rounded-2xl border border-dashed border-border bg-surface p-10 text-center">
+          <h2 className="text-lg font-semibold text-[#0b1c30] dark:text-foreground">
             {query.q || query.conditions.length
               ? 'No matching records'
               : 'No records available'}
           </h2>
-          <p className="mt-3 text-muted-foreground">
+          <p className="mt-2 text-sm text-muted-foreground">
             {query.q || query.conditions.length
               ? 'Change the query or clear filters to browse this dataset.'
               : 'This dataset has no records on this page.'}
@@ -527,30 +545,33 @@ function Paging({
   return (
     <nav
       aria-label="Record pages"
-      className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-surface p-4"
+      className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface p-4 shadow-2xs"
     >
-      <label className="text-sm">
-        Rows per page
-        <select
-          aria-label="Rows per page"
-          className="ml-3 min-h-10 rounded border border-border bg-surface p-2"
-          value={query.pageSize}
+      <div className="flex items-center gap-3 text-sm">
+        <span className="font-medium text-muted-foreground">Rows per page</span>
+        <Select
+          value={String(query.pageSize)}
           disabled={pending}
-          onChange={(event) => {
+          onValueChange={(value) => {
             change({
               ...query,
               page: 1,
-              pageSize: Number(event.target.value) as SearchRequest['pageSize'],
+              pageSize: Number(value) as SearchRequest['pageSize'],
             });
           }}
         >
-          {[10, 25, 50, 100].map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
-      </label>
+          <SelectTrigger aria-label="Rows per page" className="w-24">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {[10, 25, 50, 100].map((n) => (
+              <SelectItem key={n} value={String(n)}>
+                {n}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
       <div className="flex flex-wrap items-center gap-3">
         <Button
           variant="outline"

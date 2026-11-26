@@ -13,6 +13,14 @@ import {
 } from '@/store/api/management-api';
 import { useAppSelector } from '@/store/hooks';
 import { Button } from '@/components/ui/button';
+import {
+  EMPTY_SELECT_VALUE,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { DataFailure, DataLoading } from '@/features/datasets/data-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { activityDays, breakdownRows } from './presentation';
@@ -24,7 +32,9 @@ export function PlatformSummary() {
   return (
     <section aria-label="Platform summary" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Platform summary</h2>
+        <h2 className="text-lg font-semibold text-[#0b1c30] dark:text-foreground">
+          Platform summary
+        </h2>
         <Button
           variant="outline"
           disabled={result.isFetching}
@@ -107,12 +117,14 @@ export function Analytics({
   };
   return (
     <div className="space-y-7">
-      <header>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
+      <header className="border-b border-border pb-6">
+        <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-primary">
           Understand your data
         </p>
-        <h1 className="text-2xl font-semibold tracking-tight">Analytics</h1>
-        <p className="mt-3 text-muted-foreground">
+        <h1 className="text-2xl font-semibold tracking-tight text-[#0b1c30] dark:text-foreground sm:text-3xl">
+          Analytics
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
           Record distributions and recorded search activity for datasets you can
           analyze.
         </p>
@@ -120,44 +132,62 @@ export function Analytics({
       {user?.role === 'admin' && <PlatformSummary />}
       <section
         aria-label="Analytics controls"
-        className="space-y-4 rounded-xl border border-border bg-surface p-5"
+        className="space-y-4 rounded-2xl border border-border bg-surface p-6 shadow-2xs"
       >
         <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_auto]">
-          <label className="min-w-0 flex-1 text-sm font-medium">
-            Dataset to analyze
-            <select
-              className="mt-2 min-h-11 w-full min-w-0 rounded-md border border-border bg-surface px-3"
-              value={eligible.some((d) => d.id === datasetId) ? datasetId : ''}
-              onChange={(event) => {
-                navigate(event.target.value, days);
+          <div className="min-w-0 flex-1 space-y-1.5 text-sm">
+            <span className="block font-medium text-[#0b1c30] dark:text-foreground">
+              Dataset to analyze
+            </span>
+            <Select
+              value={
+                eligible.some((d) => d.id === datasetId)
+                  ? datasetId
+                  : EMPTY_SELECT_VALUE
+              }
+              onValueChange={(value) => {
+                navigate(value === EMPTY_SELECT_VALUE ? '' : value, days);
               }}
             >
-              <option value="">Choose a dataset on this page</option>
-              {eligible.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="text-sm font-medium">
-            Activity and growth window
-            <select
-              className="mt-2 block min-h-11 w-full rounded-md border border-border bg-surface px-3"
-              value={days}
-              onChange={(event) => {
-                navigate(datasetId ?? '', Number(event.target.value));
-              }}
-            >
-              {[...new Set([7, 30, 90, 366, days])]
-                .sort((a, b) => a - b)
-                .map((n) => (
-                  <option key={n} value={n}>
-                    Last {n} days (UTC)
-                  </option>
+              <SelectTrigger aria-label="Dataset to analyze">
+                <SelectValue placeholder="Choose a dataset on this page" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={EMPTY_SELECT_VALUE}>
+                  Choose a dataset on this page
+                </SelectItem>
+                {eligible.map((d) => (
+                  <SelectItem key={d.id} value={d.id}>
+                    {d.name}
+                  </SelectItem>
                 ))}
-            </select>
-          </label>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="w-full space-y-1.5 text-sm sm:w-56">
+            <span className="block font-medium text-[#0b1c30] dark:text-foreground">
+              Activity and growth window
+            </span>
+            <Select
+              value={String(days)}
+              onValueChange={(value) => {
+                navigate(datasetId ?? '', Number(value));
+              }}
+            >
+              <SelectTrigger aria-label="Activity and growth window">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {[...new Set([7, 30, 90, 366, days])]
+                  .sort((a, b) => a - b)
+                  .map((n) => (
+                    <SelectItem key={n} value={String(n)}>
+                      Last {n} days (UTC)
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
         {list.isError ? (
           <DataFailure
@@ -264,12 +294,14 @@ function DatasetReport({
   const activity = data?.searchActivity;
   return (
     <section aria-label="Selected dataset analytics" className="space-y-5">
-      <header className="flex flex-wrap items-start justify-between gap-4">
+      <header className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border bg-surface p-6 shadow-2xs">
         <div className="min-w-0">
-          <h2 className="break-words text-xl font-semibold">{dataset.name}</h2>
+          <h2 className="break-words text-xl font-semibold text-[#0b1c30] dark:text-foreground">
+            {dataset.name}
+          </h2>
           <Link
             href={`/datasets/${datasetId}/explore`}
-            className="inline-flex min-h-11 items-center text-sm text-primary underline"
+            className="inline-flex min-h-10 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
             Explore data
           </Link>
@@ -318,9 +350,11 @@ function DatasetReport({
             ].map((title) => (
               <section
                 key={title}
-                className="space-y-3 rounded-xl border border-border bg-surface p-5"
+                className="space-y-3 rounded-2xl border border-border bg-surface p-6 shadow-2xs"
               >
-                <h2>{title}</h2>
+                <h2 className="font-semibold text-[#0b1c30] dark:text-foreground">
+                  {title}
+                </h2>
                 <Skeleton className="h-48 w-full" />
               </section>
             ))}

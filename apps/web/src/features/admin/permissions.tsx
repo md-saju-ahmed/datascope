@@ -11,14 +11,27 @@ import { DatasetPicker } from '@/features/datasets/dataset-picker';
 import { DataFailure, DataLoading } from '@/features/datasets/data-state';
 import { Button } from '@/components/ui/button';
 import { FormDialog } from '@/components/ui/form-dialog';
+import {
+  EMPTY_SELECT_VALUE,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { ActionForm, control } from '@/features/settings/form-support';
 export function PermissionsManager() {
   const [datasetId, setDatasetId] = useState<string | null>(null);
   return (
     <section className="max-w-4xl space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold">Dataset permissions</h1>
-        <p className="mt-3 text-muted-foreground">
+      <header className="border-b border-border pb-6">
+        <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-primary">
+          Access Control
+        </p>
+        <h1 className="text-2xl font-semibold tracking-tight text-[#0b1c30] dark:text-foreground sm:text-3xl">
+          Dataset permissions
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
           Read grants browsing; analyze adds advanced search, analytics and
           export for Analysts. Manage includes lower grants. Role limits still
           apply; Admins have platform access.
@@ -79,9 +92,11 @@ function GrantList({ datasetId }: { datasetId: string }) {
             {result.currentData.data.map((grant) => (
               <li
                 key={grant.userId}
-                className="min-w-0 space-y-3 rounded-xl border border-border bg-surface p-5"
+                className="min-w-0 space-y-3 rounded-2xl border border-border bg-surface p-6 shadow-2xs"
               >
-                <p className="break-words text-sm">User {grant.userId}</p>
+                <p className="break-words text-sm font-medium text-[#0b1c30] dark:text-foreground">
+                  User {grant.userId}
+                </p>
                 <p className="text-sm">
                   Permission: <strong>{grant.permission}</strong>
                 </p>
@@ -203,50 +218,68 @@ function GrantEditor({
               }).unwrap();
             }}
           >
-            <label htmlFor={recipientId} className="block text-sm">
-              Recipient
-              <select
-                id={recipientId}
-                aria-label="Recipient"
-                className={control}
+            <div className="space-y-1.5 text-sm">
+              <label
+                htmlFor={recipientId}
+                className="block font-medium text-[#0b1c30] dark:text-foreground"
+              >
+                Recipient
+              </label>
+              <Select
                 required
-                value={userId}
-                onChange={(e) => {
-                  setUserId(e.target.value);
+                value={userId || EMPTY_SELECT_VALUE}
+                onValueChange={(value) => {
+                  setUserId(value === EMPTY_SELECT_VALUE ? '' : value);
                 }}
               >
-                <option value="">Select an enabled user</option>
-                {userId &&
-                  !users.currentData.data.some((u) => u.id === userId) && (
-                    <option value={userId}>Selected user: {userId}</option>
-                  )}
-                {users.currentData.data
-                  .filter((u) => u.isActive)
-                  .map((u) => (
-                    <option key={u.id} value={u.id}>
-                      {u.email} ({u.role})
-                    </option>
-                  ))}
-              </select>
-            </label>
-            <label htmlFor={permissionId} className="block text-sm">
-              Permission
-              <select
-                id={permissionId}
-                aria-label="Permission"
-                className={control}
+                <SelectTrigger id={recipientId} aria-label="Recipient">
+                  <SelectValue placeholder="Select an enabled user" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={EMPTY_SELECT_VALUE}>
+                    Select an enabled user
+                  </SelectItem>
+                  {userId &&
+                    !users.currentData.data.some((u) => u.id === userId) && (
+                      <SelectItem value={userId}>
+                        Selected user: {userId}
+                      </SelectItem>
+                    )}
+                  {users.currentData.data
+                    .filter((u) => u.isActive)
+                    .map((u) => (
+                      <SelectItem key={u.id} value={u.id}>
+                        {u.email} ({u.role})
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5 text-sm">
+              <label
+                htmlFor={permissionId}
+                className="block font-medium text-[#0b1c30] dark:text-foreground"
+              >
+                Permission
+              </label>
+              <Select
                 value={permission}
-                onChange={(e) => {
-                  setPermission(e.target.value);
+                onValueChange={(value) => {
+                  setPermission(value);
                 }}
               >
-                {permissionSchema.options.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
-            </label>
+                <SelectTrigger id={permissionId} aria-label="Permission">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {permissionSchema.options.map((p) => (
+                    <SelectItem key={p} value={p}>
+                      {p}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </ActionForm>
           {!users.currentData.data.length && <p>No matching users.</p>}
           <div className="flex flex-wrap gap-3">

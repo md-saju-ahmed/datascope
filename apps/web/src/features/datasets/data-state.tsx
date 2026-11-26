@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AlertCircle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -20,7 +21,7 @@ export function DataLoading({
           <Skeleton className="h-4 w-40 rounded" />
           <Skeleton className="h-9 w-28 rounded-lg" />
         </div>
-        <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
+        <div className="space-y-3 rounded-2xl border border-border bg-surface p-4 shadow-2xs">
           <Skeleton className="h-10 w-full rounded-lg" />
           {[1, 2, 3, 4, 5].map((n) => (
             <Skeleton key={n} className="h-12 w-full rounded-lg" />
@@ -40,7 +41,7 @@ export function DataLoading({
         {Array.from({ length: count }, (_, i) => (
           <div
             key={i}
-            className="rounded-xl border border-border bg-surface p-4 space-y-2.5"
+            className="space-y-2.5 rounded-2xl border border-border bg-surface p-4 shadow-2xs"
           >
             <Skeleton className="h-4 w-1/3 rounded" />
             <Skeleton className="h-3.5 w-2/3 rounded" />
@@ -64,10 +65,10 @@ export function DataLoading({
         {Array.from({ length: count }, (_, i) => (
           <div
             key={i}
-            className="flex min-w-0 flex-col rounded-xl border border-border bg-surface p-5 space-y-3"
+            className="flex min-w-0 flex-col space-y-3 rounded-2xl border border-border bg-surface p-5 shadow-2xs"
           >
             <div className="flex items-center justify-between">
-              <Skeleton className="size-5 rounded" />
+              <Skeleton className="size-8 rounded-lg" />
               <Skeleton className="h-5 w-20 rounded-full" />
             </div>
             <Skeleton className="h-5 w-2/3 rounded" />
@@ -101,23 +102,31 @@ export function DataFailure({
   return (
     <section
       role="alert"
-      className="space-y-4 rounded-lg border border-border bg-surface p-6"
+      className="space-y-4 rounded-2xl border border-destructive/25 bg-surface p-6 shadow-xs"
     >
-      <h2 className="text-lg font-semibold">
-        {denied ? 'Dataset unavailable' : 'Unable to load data'}
-      </h2>
-      <p className="text-muted-foreground">
-        {denied
-          ? 'This resource is unavailable or your access has changed.'
-          : 'Check your connection and try again.'}
-      </p>
-      <div className="flex gap-4">
+      <div className="flex items-start gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-destructive/25 bg-destructive/10 text-destructive">
+          <AlertCircle size={18} aria-hidden="true" />
+        </div>
+        <div>
+          <h2 className="text-lg font-semibold text-[#0b1c30] dark:text-slate-50">
+            {denied ? 'Dataset unavailable' : 'Unable to load data'}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {denied
+              ? 'This resource is unavailable or your access has changed.'
+              : 'Check your connection and try again.'}
+          </p>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-3 pt-1">
         <Button onClick={retry} variant="outline">
+          <RefreshCw size={15} aria-hidden="true" />
           Try again
         </Button>
         <Link
           href="/datasets"
-          className="inline-flex min-h-10 items-center text-primary underline"
+          className="inline-flex min-h-10 items-center text-sm font-medium text-primary hover:underline"
         >
           Dataset Library
         </Link>

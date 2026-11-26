@@ -2,14 +2,16 @@
 import { useRef, useState } from 'react';
 import { useLogoutMutation } from '@/store/api/auth-api';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { authError } from './errors';
 
-export function LogoutButton() {
+export function useSignOut() {
   const [logout] = useLogoutMutation();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const busy = useRef(false);
-  async function leave() {
+
+  async function signOut() {
     if (busy.current) return;
     busy.current = true;
     setPending(true);
@@ -31,14 +33,24 @@ export function LogoutButton() {
       setPending(false);
     }
   }
+
+  return { signOut, pending, error };
+}
+
+export function LogoutButton({ className }: { className?: string }) {
+  const { signOut, pending, error } = useSignOut();
   return (
-    <div>
+    <div className="shrink-0">
       <Button
         variant="outline"
         disabled={pending}
         onClick={() => {
-          void leave();
+          void signOut();
         }}
+        className={cn(
+          'min-h-9 px-2.5 py-1.5 text-xs sm:min-h-9 sm:px-3 sm:text-sm',
+          className,
+        )}
       >
         {pending ? 'Signing out…' : 'Sign out'}
       </Button>

@@ -15,15 +15,15 @@ export function SearchLauncher() {
   const result = useGetDatasetsQuery({ page, pageSize: 25 });
   const user = useAppSelector((s) => s.auth.user);
   return (
-    <section className="space-y-6">
+    <section className="space-y-7">
       <header>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
+        <span className="mb-2.5 inline-flex items-center rounded-full border border-[#0f766e]/25 bg-[#f0fdfa] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#0f766e] dark:border-teal-500/30 dark:bg-teal-950/60 dark:text-teal-300">
           Data Explorer
-        </p>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+        </span>
+        <h1 className="text-2xl font-semibold tracking-tight text-[#0b1c30] sm:text-3xl dark:text-slate-50">
           Search datasets
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-2 text-sm text-muted-foreground sm:text-base">
           Choose an authorized dataset. Search opens the shared Data Explorer
           with its fields and current access.
         </p>
@@ -40,12 +40,11 @@ export function SearchLauncher() {
       ) : (
         <>
           {!result.currentData.data.length && (
-            <div className="rounded-xl border border-dashed border-border p-10 text-center">
-              <Database
-                className="mx-auto mb-4 text-primary"
-                aria-hidden="true"
-              />
-              <h2 className="text-lg font-semibold">
+            <div className="rounded-2xl border border-dashed border-border bg-surface p-10 text-center">
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-[#0f766e]/20 bg-[#f0fdfa] text-[#0f766e] dark:border-teal-500/30 dark:bg-teal-950/60 dark:text-teal-400">
+                <Database size={22} aria-hidden="true" />
+              </div>
+              <h2 className="text-lg font-semibold text-[#0b1c30] dark:text-slate-50">
                 No datasets available to your account
               </h2>
               <p className="mt-2 text-sm text-muted-foreground">
@@ -57,22 +56,20 @@ export function SearchLauncher() {
             {result.currentData.data.map((dataset) => (
               <article
                 key={dataset.id}
-                className="flex min-w-0 flex-col rounded-xl border border-border bg-surface p-5 transition-shadow hover:shadow-sm"
+                className="flex min-w-0 flex-col rounded-2xl border border-slate-200/90 bg-surface p-6 shadow-2xs transition-colors hover:border-[#0f766e]/40 dark:border-border dark:hover:border-teal-500/40"
               >
                 <div className="mb-3 flex items-center justify-between gap-4">
-                  <Database
-                    size={20}
-                    className="text-primary"
-                    aria-hidden="true"
-                  />
-                  <span className="rounded bg-muted px-2 py-0.5 text-xs font-medium capitalize text-muted-foreground">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#0f766e]/20 bg-[#f0fdfa] text-[#0f766e] dark:border-teal-500/30 dark:bg-teal-950/60 dark:text-teal-400">
+                    <Database size={20} aria-hidden="true" />
+                  </div>
+                  <span className="rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-xs font-medium capitalize text-muted-foreground">
                     {dataset.effectivePermission} access
                   </span>
                 </div>
-                <h2 className="break-words text-lg font-semibold text-foreground">
+                <h2 className="break-words text-lg font-semibold text-[#0b1c30] dark:text-slate-100">
                   {dataset.name}
                 </h2>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                   {BigInt(dataset.recordCount).toLocaleString('en-US')} records
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
@@ -80,8 +77,8 @@ export function SearchLauncher() {
                     ? 'Build typed AND filters, sort priority, or search indexed text.'
                     : 'Search indexed text and apply basic filters.'}
                 </p>
-                <div className="mt-auto pt-5">
-                  <Button asChild className="cursor-pointer">
+                <div className="mt-auto border-t border-border/70 pt-5">
+                  <Button asChild>
                     <Link
                       prefetch={false}
                       href={`/datasets/${dataset.id}/explore${canAuthorAdvanced(user, dataset) ? '?mode=advanced' : ''}`}
@@ -94,11 +91,7 @@ export function SearchLauncher() {
                       {canAuthorAdvanced(user, dataset)
                         ? 'Build search'
                         : 'Open basic search'}
-                      <ArrowRight
-                        size={15}
-                        aria-hidden="true"
-                        className="ml-1.5"
-                      />
+                      <ArrowRight size={15} aria-hidden="true" />
                     </Link>
                   </Button>
                 </div>
@@ -118,7 +111,9 @@ export function SearchLauncher() {
             >
               Previous datasets
             </Button>
-            <span className="self-center text-sm font-medium">Page {page}</span>
+            <span className="self-center text-sm font-medium text-muted-foreground">
+              Page {page}
+            </span>
             <Button
               variant="outline"
               disabled={

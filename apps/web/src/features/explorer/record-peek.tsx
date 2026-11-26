@@ -28,16 +28,16 @@ export function RecordPeek({
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-foreground/40" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-[#0b1c30]/40 backdrop-blur-xs" />
         <Dialog.Content
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             if (opener.current instanceof HTMLElement) opener.current.focus();
           }}
-          className="fixed inset-y-0 right-0 z-50 w-full max-w-xl overflow-y-auto border-l border-border bg-surface p-6 shadow-xl"
+          className="fixed inset-y-0 right-0 z-50 w-full max-w-xl overflow-y-auto border-l border-border bg-surface p-6 shadow-2xl scrollbar-sleek"
         >
-          <div className="flex items-center justify-between gap-3">
-            <Dialog.Title className="text-xl font-semibold">
+          <div className="flex items-center justify-between gap-3 border-b border-border pb-4">
+            <Dialog.Title className="text-xl font-semibold text-[#0b1c30] dark:text-foreground">
               Record details
             </Dialog.Title>
             <Dialog.Close asChild>

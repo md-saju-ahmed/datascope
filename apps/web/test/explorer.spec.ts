@@ -1,4 +1,18 @@
-import { test, expect, type Page, type BrowserContext } from '@playwright/test';
+import {
+  test,
+  expect,
+  type Page,
+  type BrowserContext,
+  type Locator,
+} from '@playwright/test';
+async function choose(trigger: Locator, value: string) {
+  await trigger.click();
+  await trigger
+    .page()
+    .getByRole('listbox')
+    .locator(`[role="option"][data-value="${value}"]`)
+    .click();
+}
 import { csrfResponseSchema, searchRequestSchema } from '@datascope/contracts';
 async function signIn(context: BrowserContext, role = 'viewer') {
   const boot = await context.request.get('/api/v1/auth/csrf');
@@ -59,11 +73,11 @@ test('FE05/06 Viewer library, fields, bounded table, sort/page/selection/columns
   await page.goBack();
   await expect(page).not.toHaveURL(/page=2/);
   await expect(await rows(page)).toHaveCount(25);
-  await page.getByLabel('Rows per page').selectOption('10');
+  await choose(page.getByLabel('Rows per page'), '10');
   await expect(await rows(page)).toHaveCount(10);
   await page.getByText('Sort priority', { exact: true }).click();
-  await page.getByLabel('Add sort field').selectOption('name');
-  await page.getByLabel('Add sort field').selectOption('country');
+  await choose(page.getByLabel('Add sort field'), 'name');
+  await choose(page.getByLabel('Add sort field'), 'country');
   await expect(page).toHaveURL(/sort=/);
   await expect(await rows(page)).toHaveCount(10);
   const lastRequest = requests.at(-1);

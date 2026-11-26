@@ -238,7 +238,7 @@ try {
   await ready('http://localhost:3101');
   start(
     'node_modules/next/dist/bin/next',
-    ['dev', devCopy, '--hostname', '127.0.0.1', '--port', '3102'],
+    ['dev', '--webpack', devCopy, '--hostname', '127.0.0.1', '--port', '3102'],
     web,
     {
       NODE_ENV: 'development',

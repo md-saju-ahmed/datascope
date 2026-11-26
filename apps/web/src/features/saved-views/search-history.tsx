@@ -24,10 +24,15 @@ export function SearchHistory() {
   const result = useGetSearchHistoryQuery({ page, pageSize: 10 });
   return (
     <section className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
+      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
         <div>
-          <h1 className="text-2xl font-semibold">Search History</h1>
-          <p className="mt-3 text-muted-foreground">
+          <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-primary">
+            Activity Log
+          </p>
+          <h1 className="text-2xl font-semibold tracking-tight text-[#0b1c30] dark:text-foreground sm:text-3xl">
+            Search History
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
             Your executed searches, newest first. Ordinary browsing and
             background refresh do not create history.
           </p>
@@ -54,15 +59,17 @@ export function SearchHistory() {
       ) : (
         <>
           {!result.currentData.data.length && (
-            <p>No queries have been executed yet.</p>
+            <div className="rounded-2xl border border-dashed border-border bg-surface p-8 text-center text-sm text-muted-foreground">
+              No queries have been executed yet.
+            </div>
           )}
           <ol className="space-y-4">
             {result.currentData.data.map((entry) => (
               <li
                 key={entry.id}
-                className="min-w-0 space-y-3 rounded-xl border border-border bg-surface p-5"
+                className="min-w-0 space-y-3 rounded-2xl border border-border bg-surface p-6 shadow-2xs transition-colors hover:border-primary/30"
               >
-                <p className="break-words text-sm">
+                <p className="break-words text-sm font-medium text-[#0b1c30] dark:text-foreground">
                   {entry.normalizedQuery.q || 'All indexed text'}
                   {entry.normalizedQuery.conditions.map(
                     (c) =>

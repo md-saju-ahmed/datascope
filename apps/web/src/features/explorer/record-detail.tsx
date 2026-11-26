@@ -77,16 +77,16 @@ export function RecordDetailScreen({
     <section className="min-w-0 space-y-6">
       <Link
         prefetch={false}
-        className="inline-flex min-h-11 items-center text-sm text-primary underline"
+        className="inline-flex min-h-10 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
         href={back}
       >
         Back to results
       </Link>
-      <header>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
+      <header className="rounded-2xl border border-border bg-surface p-6 shadow-2xs">
+        <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-primary">
           Record details
         </p>
-        <h1 className="break-words text-2xl font-semibold">
+        <h1 className="break-words text-2xl font-semibold tracking-tight text-[#0b1c30] dark:text-foreground sm:text-3xl">
           {record.currentData.data.name}
         </h1>
         <p className="mt-2 break-words text-sm text-muted-foreground">
@@ -101,7 +101,7 @@ export function RecordDetailScreen({
       )}
       <section
         aria-label="Complete record fields"
-        className="min-w-0 rounded-xl border border-border bg-surface p-5"
+        className="min-w-0 rounded-2xl border border-border bg-surface p-6 shadow-2xs"
       >
         <RecordFields
           record={record.currentData.data}
@@ -178,9 +178,11 @@ function Related({
   return (
     <section
       aria-label="Related records"
-      className="space-y-4 rounded-xl border border-border bg-surface p-5"
+      className="space-y-4 rounded-2xl border border-border bg-surface p-6 shadow-2xs"
     >
-      <h2 className="text-lg font-semibold">Related records</h2>
+      <h2 className="text-lg font-semibold text-[#0b1c30] dark:text-foreground">
+        Related records
+      </h2>
       {result.isError ? (
         <DataFailure
           error={result.error}
@@ -201,16 +203,16 @@ function Related({
               {result.currentData.data.map((item) => (
                 <li
                   key={`${item.relationId}:${item.direction}`}
-                  className="break-words text-sm"
+                  className="rounded-xl border border-border/80 bg-muted/40 px-4 py-3 break-words text-sm"
                 >
                   <Link
                     prefetch={false}
                     href={`/datasets/${item.record.datasetId}/records/${item.record.id}`}
-                    className="inline-flex min-h-11 items-center text-primary underline"
+                    className="inline-flex min-h-9 items-center font-medium text-primary underline-offset-4 hover:underline"
                   >
                     {item.record.name}
                   </Link>
-                  <p className="text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {item.relationType} · {item.direction}
                   </p>
                 </li>
@@ -245,9 +247,11 @@ function Changes({
   return (
     <section
       aria-label="Change history"
-      className="min-w-0 space-y-4 rounded-xl border border-border bg-surface p-5"
+      className="min-w-0 space-y-4 rounded-2xl border border-border bg-surface p-6 shadow-2xs"
     >
-      <h2 className="text-lg font-semibold">Change history</h2>
+      <h2 className="text-lg font-semibold text-[#0b1c30] dark:text-foreground">
+        Change history
+      </h2>
       {result.isError ? (
         <DataFailure
           error={result.error}
@@ -268,12 +272,15 @@ function Changes({
               {result.currentData.data.map((item) => (
                 <li
                   key={item.id}
-                  className="min-w-0 rounded-lg border border-border p-4"
+                  className="min-w-0 rounded-xl border border-border/80 bg-muted/40 p-4"
                 >
-                  <time className="text-sm" dateTime={item.changedAt}>
+                  <time
+                    className="text-sm font-medium text-[#0b1c30] dark:text-foreground"
+                    dateTime={item.changedAt}
+                  >
                     {item.changedAt} (UTC)
                   </time>
-                  <p className="mt-2 break-words text-xs text-muted-foreground">
+                  <p className="mt-1.5 break-words text-xs text-muted-foreground">
                     Actor: {item.actorUserId ?? 'Not available'}
                   </p>
                   <ChangeValue value={item.changes} />

@@ -1,4 +1,18 @@
-import { test, expect, type BrowserContext, type Page } from '@playwright/test';
+import {
+  test,
+  expect,
+  type BrowserContext,
+  type Locator,
+  type Page,
+} from '@playwright/test';
+async function choose(trigger: Locator, value: string) {
+  await trigger.click();
+  await trigger
+    .page()
+    .getByRole('listbox')
+    .locator(`[role="option"][data-value="${value}"]`)
+    .click();
+}
 import {
   csrfResponseSchema,
   preferencesResponseSchema,
@@ -70,11 +84,9 @@ test('FE11 own preferences persist, defaults/density take effect, explicit URL w
 }, info) => {
   await signIn(context, 'analyst');
   await page.goto('/settings');
-  await page.getByLabel('Table density').selectOption('compact');
-  await page.getByLabel('Default rows per page').selectOption('10');
-  await page
-    .getByLabel('Default dataset', { exact: true })
-    .selectOption(primary());
+  await choose(page.getByLabel('Table density'), 'compact');
+  await choose(page.getByLabel('Default rows per page'), '10');
+  await choose(page.getByLabel('Default dataset', { exact: true }), primary());
   await page
     .getByRole('button', { name: 'Save preferences', exact: true })
     .click();
@@ -87,7 +99,7 @@ test('FE11 own preferences persist, defaults/density take effect, explicit URL w
     defaultDatasetId: primary(),
   });
   await page.reload();
-  await expect(page.getByLabel('Table density')).toHaveValue('compact');
+  await expect(page.getByLabel('Table density')).toContainText('Compact');
   await expect(
     page.getByRole('link', { name: 'Data Explorer', exact: true }),
   ).toHaveAttribute('href', `/datasets/${primary()}/explore`);
@@ -101,7 +113,7 @@ test('FE11 own preferences persist, defaults/density take effect, explicit URL w
   await page.goto(`/datasets/${primary()}/explore?pageSize=25`);
   await expect(page.locator('tbody tr')).toHaveCount(25);
   await page.reload();
-  await expect(page.getByLabel('Rows per page')).toHaveValue('25');
+  await expect(page.getByLabel('Rows per page')).toContainText('25');
   await page.goto('/settings');
   for (const width of [390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -147,10 +159,10 @@ test('FE11 Admin changes role/status with confirmation and server persistence; f
   await article
     .getByRole('button', { name: 'Change access', exact: true })
     .click();
-  await page
-    .getByRole('dialog')
-    .getByLabel('Role', { exact: true })
-    .selectOption('analyst');
+  await choose(
+    page.getByRole('dialog').getByLabel('Role', { exact: true }),
+    'analyst',
+  );
   let writes = 0;
   page.on('request', (r) => {
     if (r.method() === 'PATCH' && r.url().includes('/users/')) writes++;
@@ -198,10 +210,10 @@ test('FE11 Admin changes role/status with confirmation and server persistence; f
   await article
     .getByRole('button', { name: 'Change access', exact: true })
     .click();
-  await page
-    .getByRole('dialog')
-    .getByLabel('Role', { exact: true })
-    .selectOption('viewer');
+  await choose(
+    page.getByRole('dialog').getByLabel('Role', { exact: true }),
+    'viewer',
+  );
   await confirm(page, 'Save user access');
   await expect(page.getByRole('dialog').getByRole('alert')).toContainText(
     'At least one active administrator is required',
@@ -316,7 +328,7 @@ test('FE11 dataset create/edit, validated field metadata, grants/revocation and 
     .getByRole('button', { name: 'Close dialog', exact: true })
     .click();
   await page.goto('/admin/permissions');
-  await page.getByLabel('Dataset', { exact: true }).selectOption(dataset.id);
+  await choose(page.getByLabel('Dataset', { exact: true }), dataset.id);
   await expect(
     page.getByText('No explicit grants for this dataset.', { exact: true }),
   ).toBeVisible();
@@ -330,12 +342,11 @@ test('FE11 dataset create/edit, validated field metadata, grants/revocation and 
     await dialog
       .getByRole('button', { name: 'Find recipient', exact: true })
       .click();
-    await dialog
-      .getByLabel('Recipient', { exact: true })
-      .selectOption(required('FE07_EMPTY'));
-    await dialog
-      .getByLabel('Permission', { exact: true })
-      .selectOption(permission);
+    await choose(
+      dialog.getByLabel('Recipient', { exact: true }),
+      required('FE07_EMPTY'),
+    );
+    await choose(dialog.getByLabel('Permission', { exact: true }), permission);
     await confirm(page, 'Save dataset access');
     await expect(dialog).toHaveCount(0);
   }

@@ -161,7 +161,13 @@ for (const role of ['viewer', 'analyst', 'admin'])
       await expect(
         page.getByRole('heading', { name: 'Overview', exact: true }),
       ).toBeVisible();
-      await expect(page.getByText(`${role}@fe01.test`)).toBeVisible();
+      await page
+        .getByRole('button', { name: 'Account menu', exact: true })
+        .click();
+      await expect(
+        page.getByRole('menu').getByText(`${role}@fe01.test`),
+      ).toBeVisible();
+      await page.keyboard.press('Escape');
       if (role === 'admin' && [390, 1440].includes(width))
         await page.screenshot({
           path: testInfo.outputPath(`shell-${String(width)}.png`),

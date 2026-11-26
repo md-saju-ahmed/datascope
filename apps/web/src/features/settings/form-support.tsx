@@ -4,7 +4,7 @@ import { apiErrorSchema } from '@datascope/contracts';
 import { Button } from '@/components/ui/button';
 
 export const control =
-  'mt-2 min-h-11 w-full min-w-0 rounded-md border border-border bg-surface px-3 py-2 text-sm';
+  'mt-1.5 min-h-10 w-full min-w-0 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20';
 export function mutationMessage(error: unknown) {
   if (typeof error === 'object' && error !== null && 'data' in error) {
     const parsed = apiErrorSchema.safeParse(error.data);
@@ -75,7 +75,7 @@ export function ActionForm({
           ref={errorRef}
           tabIndex={-1}
           role="alert"
-          className="rounded-md border border-destructive p-3 text-sm text-destructive"
+          className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive"
         >
           {error}
         </p>
@@ -83,7 +83,7 @@ export function ActionForm({
       <fieldset disabled={pending} className="min-w-0 space-y-5">
         {children}
         {confirmation && (
-          <label className="flex min-h-11 items-start gap-3 rounded-md border border-border p-3 text-sm">
+          <label className="flex min-h-11 items-start gap-3 rounded-lg border border-border bg-muted/40 p-3 text-sm">
             <input type="checkbox" required className="mt-1 size-5 shrink-0" />
             {confirmation}
           </label>

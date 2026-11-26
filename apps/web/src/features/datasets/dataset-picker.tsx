@@ -3,6 +3,15 @@ import { useId, useState } from 'react';
 import { useGetDatasetsQuery } from '@/store/api/datasets-api';
 import { DataFailure, DataLoading } from './data-state';
 import { Button } from '@/components/ui/button';
+import {
+  EMPTY_SELECT_VALUE,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+
 export function DatasetPicker({
   value,
   change,
@@ -17,30 +26,36 @@ export function DatasetPicker({
   const [page, setPage] = useState(1);
   const id = useId();
   const result = useGetDatasetsQuery({ page, pageSize: 25 });
+  const selected = value ?? EMPTY_SELECT_VALUE;
+
   return (
     <div className="min-w-0 space-y-3">
-      <label htmlFor={id} className="block text-sm font-medium">
-        {label}
-        <select
-          id={id}
-          aria-label={label}
-          value={value ?? ''}
-          onChange={(e) => {
-            change(e.target.value || null);
+      <div className="min-w-0 space-y-2">
+        <label htmlFor={id} className="block text-sm font-medium">
+          {label}
+        </label>
+        <Select
+          value={selected}
+          onValueChange={(next) => {
+            change(next === EMPTY_SELECT_VALUE ? null : next);
           }}
-          className="mt-2 min-h-11 w-full min-w-0 rounded-md border border-border bg-surface p-3"
         >
-          <option value="">{none}</option>
-          {value && !result.currentData?.data.some((d) => d.id === value) && (
-            <option value={value}>Current selection: {value}</option>
-          )}
-          {result.currentData?.data.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.name}
-            </option>
-          ))}
-        </select>
-      </label>
+          <SelectTrigger id={id} aria-label={label}>
+            <SelectValue placeholder={none} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={EMPTY_SELECT_VALUE}>{none}</SelectItem>
+            {value && !result.currentData?.data.some((d) => d.id === value) && (
+              <SelectItem value={value}>Current selection: {value}</SelectItem>
+            )}
+            {result.currentData?.data.map((d) => (
+              <SelectItem key={d.id} value={d.id}>
+                {d.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
       {result.isError ? (
         <DataFailure
           error={result.error}
@@ -68,7 +83,7 @@ export function DatasetPicker({
             >
               Previous datasets
             </Button>
-            <span className="text-sm">
+            <span className="text-sm text-muted-foreground">
               Page {page} of{' '}
               {Math.max(1, result.currentData.pageInfo.totalPages)}
             </span>

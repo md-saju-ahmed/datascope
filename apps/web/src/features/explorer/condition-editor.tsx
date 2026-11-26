@@ -3,6 +3,13 @@ import { useId } from 'react';
 import type { DatasetField, SearchCondition } from '@datascope/contracts';
 import { Button } from '@/components/ui/button';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
   conditionError,
   lastThirtyDays,
   utcInput,
@@ -21,7 +28,7 @@ const operatorNames: Record<SearchCondition['op'], string> = {
   in: 'is one of',
 };
 export const controlClass =
-  'min-h-11 w-full min-w-0 rounded-md border border-border bg-surface px-3 py-2 text-sm';
+  'min-h-10 w-full min-w-0 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20';
 export function ConditionEditor({
   fields,
   conditions,
@@ -45,7 +52,7 @@ export function ConditionEditor({
   };
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm leading-relaxed text-muted-foreground">
         All conditions must match (AND). Enter literal values; choices are not
         an exhaustive value list. Numeric and UTC date ranges include both
         endpoints.
@@ -63,22 +70,22 @@ export function ConditionEditor({
         return (
           <fieldset
             key={index}
-            className="min-w-0 space-y-3 rounded-lg border border-border p-4"
+            className="min-w-0 space-y-3 rounded-xl border border-border/80 bg-muted/40 p-4 shadow-2xs"
           >
-            <legend className="px-1 text-sm font-semibold">
+            <legend className="rounded-md bg-surface px-2 py-0.5 text-xs font-semibold tracking-wide text-[#0b1c30] dark:text-foreground">
               Condition {index + 1}
               {index > 0 ? ' · AND' : ''}
             </legend>
             <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-              <label className="min-w-0 text-sm">
-                Field {index + 1}
-                <select
-                  aria-label={`Field ${String(index + 1)}`}
-                  className={controlClass}
+              <div className="min-w-0 space-y-1.5 text-sm">
+                <span className="block text-xs font-medium text-muted-foreground">
+                  Field {index + 1}
+                </span>
+                <Select
                   value={condition.field}
-                  onChange={(e) => {
+                  onValueChange={(nextValue) => {
                     const next = available.find(
-                      (f) => f.fieldKey === e.target.value,
+                      (f) => f.fieldKey === nextValue,
                     );
                     if (next)
                       update(index, {
@@ -91,23 +98,29 @@ export function ConditionEditor({
                       });
                   }}
                 >
-                  {available.map((f) => (
-                    <option key={f.fieldKey} value={f.fieldKey}>
-                      {f.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="min-w-0 text-sm">
-                Operator {index + 1}
-                <select
-                  aria-label={`Operator ${String(index + 1)}`}
-                  className={controlClass}
+                  <SelectTrigger
+                    aria-label={`Field ${String(index + 1)}`}
+                    className={controlClass}
+                  >
+                    <SelectValue placeholder="Choose field" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {available.map((f) => (
+                      <SelectItem key={f.fieldKey} value={f.fieldKey}>
+                        {f.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="min-w-0 space-y-1.5 text-sm">
+                <span className="block text-xs font-medium text-muted-foreground">
+                  Operator {index + 1}
+                </span>
+                <Select
                   value={condition.op}
-                  onChange={(e) => {
-                    const op = operators.find(
-                      (value) => value === e.target.value,
-                    );
+                  onValueChange={(nextValue) => {
+                    const op = operators.find((value) => value === nextValue);
                     if (op)
                       update(index, {
                         ...condition,
@@ -121,13 +134,21 @@ export function ConditionEditor({
                       });
                   }}
                 >
-                  {operators.map((op) => (
-                    <option key={op} value={op}>
-                      {operatorNames[op]}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  <SelectTrigger
+                    aria-label={`Operator ${String(index + 1)}`}
+                    className={controlClass}
+                  >
+                    <SelectValue placeholder="Choose operator" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {operators.map((op) => (
+                      <SelectItem key={op} value={op}>
+                        {operatorNames[op]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
             {condition.op === 'in' && field?.dataType === 'boolean' ? (
               <fieldset className="space-y-2">
@@ -182,20 +203,26 @@ export function ConditionEditor({
                   {index + 1}
                   {field?.dataType === 'date' ? ' (UTC)' : ''}
                   {field?.dataType === 'boolean' ? (
-                    <select
-                      aria-label={`Value ${String(index + 1)}`}
-                      className={controlClass}
+                    <Select
                       value={String(values[position])}
-                      onChange={(e) => {
+                      onValueChange={(nextValue) => {
                         update(index, {
                           ...condition,
-                          value: e.target.value === 'true',
+                          value: nextValue === 'true',
                         });
                       }}
                     >
-                      <option value="false">False</option>
-                      <option value="true">True</option>
-                    </select>
+                      <SelectTrigger
+                        aria-label={`Value ${String(index + 1)}`}
+                        className={controlClass}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="false">False</SelectItem>
+                        <SelectItem value="true">True</SelectItem>
+                      </SelectContent>
+                    </Select>
                   ) : (
                     <input
                       aria-label={`${condition.op === 'between' ? (position === 0 ? 'From' : 'To') : 'Value'} ${String(index + 1)}${field?.dataType === 'date' ? ' (UTC)' : ''}`}
@@ -234,39 +261,42 @@ export function ConditionEditor({
                 </label>
               ))
             )}
-            {field?.dataType === 'date' && operators.includes('between') && (
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {field?.dataType === 'date' && operators.includes('between') && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    update(index, {
+                      ...condition,
+                      op: 'between',
+                      value: lastThirtyDays(),
+                    });
+                  }}
+                >
+                  Last 30 days (UTC)
+                </Button>
+              )}
               <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
+                className="text-muted-foreground hover:text-destructive"
+                aria-label={`Remove condition ${String(index + 1)}`}
                 onClick={() => {
-                  update(index, {
-                    ...condition,
-                    op: 'between',
-                    value: lastThirtyDays(),
-                  });
+                  change(conditions.filter((_, i) => i !== index));
                 }}
               >
-                Last 30 days (UTC)
+                Remove condition
               </Button>
-            )}
+            </div>
             {error && (
               <p
                 id={`${id}-${String(index)}-error`}
-                className="text-sm text-destructive"
+                className="text-sm font-medium text-destructive"
               >
                 {error}
               </p>
             )}
-            <Button
-              type="button"
-              variant="ghost"
-              aria-label={`Remove condition ${String(index + 1)}`}
-              onClick={() => {
-                change(conditions.filter((_, i) => i !== index));
-              }}
-            >
-              Remove condition
-            </Button>
           </fieldset>
         );
       })}

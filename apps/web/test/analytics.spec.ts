@@ -1,4 +1,18 @@
-import { test, expect, type BrowserContext, type Page } from '@playwright/test';
+import {
+  test,
+  expect,
+  type BrowserContext,
+  type Locator,
+  type Page,
+} from '@playwright/test';
+async function choose(trigger: Locator, value: string) {
+  await trigger.click();
+  await trigger
+    .page()
+    .getByRole('listbox')
+    .locator(`[role="option"][data-value="${value}"]`)
+    .click();
+}
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createDatabase } from '../../../packages/db/dist/index.js';
 import {
@@ -267,13 +281,15 @@ test('FE10 analyst all six categories match independent SQL and exact tables on1
       fullPage: true,
     });
   }
-  await page.getByLabel('Activity and growth window').selectOption('7');
+  await choose(page.getByLabel('Activity and growth window'), '7');
   await expect(page).toHaveURL(/days=7/);
   await expect(
     page.getByRole('region', { name: 'Total records', exact: true }),
   ).toContainText('100,000');
   await page.reload();
-  await expect(page.getByLabel('Activity and growth window')).toHaveValue('7');
+  await expect(page.getByLabel('Activity and growth window')).toContainText(
+    'Last 7 days (UTC)',
+  );
   await page.goto('/dashboard');
   await expect(
     page.getByRole('region', { name: 'Available datasets', exact: true }),
@@ -345,9 +361,10 @@ test('FE10 Admin platform totals, dataset switch, top50 Other, nulls and true em
   await expect(
     page.getByRole('region', { name: 'Platform records', exact: true }),
   ).toContainText(BigInt(platform.totalRecords).toLocaleString('en-US'));
-  await page
-    .getByLabel('Dataset to analyze')
-    .selectOption(required('FE10_EMPTY_DATASET'));
+  await choose(
+    page.getByLabel('Dataset to analyze'),
+    required('FE10_EMPTY_DATASET'),
+  );
   await expect(
     page.getByRole('region', { name: 'Total records', exact: true }),
   ).toContainText('0');
@@ -431,9 +448,10 @@ test('FE10 loading, initial error retry, stale background failure, focus refresh
     page.getByText('Analytics refresh failed.', { exact: false }),
   ).toHaveCount(0);
   mode = 'fail';
-  await page
-    .getByLabel('Dataset to analyze')
-    .selectOption(required('FE10_EMPTY_DATASET'));
+  await choose(
+    page.getByLabel('Dataset to analyze'),
+    required('FE10_EMPTY_DATASET'),
+  );
   await expect(
     page.getByRole('heading', { name: 'Unable to load data', exact: true }),
   ).toBeVisible();

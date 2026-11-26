@@ -38,9 +38,9 @@ function Attributes({ value }: { value: Record<string, unknown> }) {
       {keys.slice((page - 1) * 25, page * 25).map((key) => (
         <details
           key={key}
-          className="min-w-0 rounded-md border border-border p-3"
+          className="min-w-0 rounded-xl border border-border bg-muted/40 p-3.5"
         >
-          <summary className="cursor-pointer break-words text-sm font-medium">
+          <summary className="cursor-pointer break-words text-sm font-medium text-[#0b1c30] dark:text-foreground">
             {key}
           </summary>
           <ExpandedAttribute value={value[key]} />

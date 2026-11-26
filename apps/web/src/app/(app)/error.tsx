@@ -26,13 +26,13 @@ export default function WorkspaceError({
         <AlertTriangle className="size-6" aria-hidden="true" />
       </div>
 
-      <div className="mb-2 inline-flex items-center rounded-full border border-destructive/30 bg-destructive/10 px-2.5 py-0.5 text-xs font-semibold text-destructive">
+      <div className="mb-2 inline-flex items-center rounded-full border border-destructive/30 bg-destructive/10 px-3 py-0.5 text-xs font-semibold text-destructive">
         Workspace Error
       </div>
 
       <h1
         id="workspace-error-title"
-        className="text-xl font-bold tracking-tight text-foreground sm:text-2xl"
+        className="text-xl font-semibold tracking-tight text-[#0b1c30] sm:text-2xl dark:text-slate-50"
       >
         Unable to load workspace data
       </h1>
@@ -43,37 +43,25 @@ export default function WorkspaceError({
       </p>
 
       {error.digest && (
-        <div className="mt-3 rounded-md border border-border bg-muted/40 p-2 font-mono text-[11px] text-muted-foreground select-all">
+        <div className="mt-3 select-all rounded-lg border border-border bg-muted/40 p-2 font-mono text-[11px] text-muted-foreground">
           Error digest: {error.digest}
         </div>
       )}
 
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-        <Button
-          type="button"
-          onClick={reset}
-          className="min-h-10 px-4 cursor-pointer text-xs font-medium"
-        >
+        <Button type="button" onClick={reset} className="min-h-10 px-4 text-xs">
           <RefreshCw className="size-3.5" aria-hidden="true" />
           Retry action
         </Button>
 
-        <Button
-          asChild
-          variant="outline"
-          className="min-h-10 px-4 cursor-pointer text-xs"
-        >
+        <Button asChild variant="outline" className="min-h-10 px-4 text-xs">
           <Link href="/dashboard">
             <Home className="size-3.5" aria-hidden="true" />
             Workspace Dashboard
           </Link>
         </Button>
 
-        <Button
-          asChild
-          variant="outline"
-          className="min-h-10 px-4 cursor-pointer text-xs"
-        >
+        <Button asChild variant="outline" className="min-h-10 px-4 text-xs">
           <Link href="/datasets">
             <Database className="size-3.5" aria-hidden="true" />
             Dataset Library

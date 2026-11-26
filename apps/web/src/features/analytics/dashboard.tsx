@@ -1,5 +1,12 @@
 'use client';
 import Link from 'next/link';
+import {
+  ArrowRight,
+  Bookmark,
+  Database,
+  History,
+  RefreshCw,
+} from 'lucide-react';
 import { useGetDatasetsQuery } from '@/store/api/datasets-api';
 import {
   useGetSearchHistoryQuery,
@@ -22,20 +29,23 @@ export function Overview() {
   );
   const views = useGetSavedViewsQuery({ page: 1, pageSize: 10 }, freshness);
   return (
-    <section className="space-y-7">
+    <section className="space-y-8">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
+          <span className="mb-2.5 inline-flex items-center rounded-full border border-[#0f766e]/25 bg-[#f0fdfa] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#0f766e] dark:border-teal-500/30 dark:bg-teal-950/60 dark:text-teal-300">
             Your workspace
-          </p>
-          <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
-          <p className="mt-3 text-muted-foreground">
+          </span>
+          <h1 className="text-2xl font-semibold tracking-tight text-[#0b1c30] sm:text-3xl dark:text-slate-50">
+            Overview
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground sm:text-base">
             Pick up your data work with authorized datasets, views and searches.
           </p>
         </div>
         <Button asChild>
           <Link href="/datasets" prefetch={false}>
             Explore data
+            <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </Button>
       </header>
@@ -50,7 +60,7 @@ export function Overview() {
         ) : (
           <section
             aria-label="Loading available datasets"
-            className="min-w-0 space-y-3 rounded-xl border border-border bg-surface p-5 animate-pulse"
+            className="min-w-0 animate-pulse space-y-3 rounded-2xl border border-border bg-surface p-5 shadow-2xs"
           >
             <Skeleton className="h-4 w-32 rounded" />
             <Skeleton className="h-9 w-20 rounded" />
@@ -66,7 +76,7 @@ export function Overview() {
         ) : (
           <section
             aria-label="Loading available saved views"
-            className="min-w-0 space-y-3 rounded-xl border border-border bg-surface p-5 animate-pulse"
+            className="min-w-0 animate-pulse space-y-3 rounded-2xl border border-border bg-surface p-5 shadow-2xs"
           >
             <Skeleton className="h-4 w-36 rounded" />
             <Skeleton className="h-9 w-20 rounded" />
@@ -82,7 +92,7 @@ export function Overview() {
         ) : (
           <section
             aria-label="Loading recent searches"
-            className="min-w-0 space-y-3 rounded-xl border border-border bg-surface p-5 animate-pulse"
+            className="min-w-0 animate-pulse space-y-3 rounded-2xl border border-border bg-surface p-5 shadow-2xs"
           >
             <Skeleton className="h-4 w-40 rounded" />
             <Skeleton className="h-9 w-20 rounded" />
@@ -92,7 +102,9 @@ export function Overview() {
       </div>
       <section aria-label="Dataset shortcuts" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">Explore a dataset</h2>
+          <h2 className="text-lg font-semibold text-[#0b1c30] dark:text-slate-100">
+            Explore a dataset
+          </h2>
           <Button
             variant="outline"
             disabled={datasets.isFetching}
@@ -100,6 +112,7 @@ export function Overview() {
               void datasets.refetch();
             }}
           >
+            <RefreshCw size={15} aria-hidden="true" />
             Refresh datasets
           </Button>
         </div>
@@ -115,29 +128,42 @@ export function Overview() {
         ) : (
           <>
             {!datasets.currentData.data.length && (
-              <p>
+              <div className="rounded-2xl border border-dashed border-border bg-surface p-8 text-center text-sm text-muted-foreground">
                 No datasets available to your account. Ask your administrator
                 for access.
-              </p>
+              </div>
             )}
             <div className="grid gap-4 xl:grid-cols-2">
               {datasets.currentData.data.map((dataset) => (
                 <article
                   key={dataset.id}
-                  className="min-w-0 space-y-3 rounded-xl border border-border bg-surface p-5"
+                  className="min-w-0 space-y-3 rounded-2xl border border-slate-200/90 bg-surface p-5 shadow-2xs transition-colors hover:border-[#0f766e]/40 dark:border-border dark:hover:border-teal-500/40"
                 >
-                  <h3 className="break-words font-semibold">{dataset.name}</h3>
-                  <p className="text-sm text-muted-foreground">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#0f766e]/20 bg-[#f0fdfa] text-[#0f766e] dark:border-teal-500/30 dark:bg-teal-950/60 dark:text-teal-400">
+                        <Database size={17} aria-hidden="true" />
+                      </div>
+                      <h3 className="break-words text-base font-semibold text-[#0b1c30] dark:text-slate-100">
+                        {dataset.name}
+                      </h3>
+                    </div>
+                    <span className="shrink-0 rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-xs font-medium capitalize text-muted-foreground">
+                      {dataset.effectivePermission} access
+                    </span>
+                  </div>
+                  <p className="text-sm text-muted-foreground tabular-nums">
                     {BigInt(dataset.recordCount).toLocaleString('en-US')}{' '}
-                    records · {dataset.effectivePermission} access
+                    records
                   </p>
-                  <div className="flex flex-wrap gap-4">
+                  <div className="flex flex-wrap gap-4 border-t border-border/70 pt-3">
                     <Link
                       href={`/datasets/${dataset.id}/explore`}
                       prefetch={false}
-                      className="inline-flex min-h-11 items-center text-sm text-primary underline"
+                      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline"
                     >
                       Open Explorer
+                      <ArrowRight size={14} aria-hidden="true" />
                     </Link>
                     {(user?.role === 'admin' ||
                       dataset.effectivePermission === 'analyze' ||
@@ -145,7 +171,7 @@ export function Overview() {
                       <Link
                         href={`/analytics?datasetId=${dataset.id}`}
                         prefetch={false}
-                        className="inline-flex min-h-11 items-center text-sm text-primary underline"
+                        className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-foreground hover:underline"
                       >
                         View analytics
                       </Link>
@@ -157,9 +183,10 @@ export function Overview() {
             <Link
               href="/datasets"
               prefetch={false}
-              className="inline-flex min-h-11 items-center text-sm text-primary underline"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline"
             >
               Browse all datasets
+              <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </>
         )}
@@ -167,9 +194,16 @@ export function Overview() {
       <div className="grid gap-5 xl:grid-cols-2">
         <section
           aria-label="Recent searches"
-          className="min-w-0 space-y-4 rounded-xl border border-border bg-surface p-5"
+          className="flex min-w-0 flex-col space-y-4 rounded-2xl border border-slate-200/90 bg-surface p-5 shadow-2xs dark:border-border"
         >
-          <h2 className="text-lg font-semibold">Recent searches</h2>
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#0f766e]/20 bg-[#f0fdfa] text-[#0f766e] dark:border-teal-500/30 dark:bg-teal-950/60 dark:text-teal-400">
+              <History size={16} aria-hidden="true" />
+            </div>
+            <h2 className="text-lg font-semibold text-[#0b1c30] dark:text-slate-100">
+              Recent searches
+            </h2>
+          </div>
           {history.isError ? (
             <DataFailure
               error={history.error}
@@ -182,16 +216,18 @@ export function Overview() {
           ) : (
             <>
               {!history.currentData.data.length && (
-                <p>No queries have been executed yet.</p>
+                <p className="text-sm text-muted-foreground">
+                  No queries have been executed yet.
+                </p>
               )}
               <ol className="space-y-3">
                 {history.currentData.data.slice(0, 5).map((entry) => (
                   <li
                     key={entry.id}
-                    className="min-w-0 border-b border-border pb-3"
+                    className="min-w-0 border-b border-border/70 pb-3 last:border-0 last:pb-0"
                   >
-                    <p className="break-words text-sm">
-                      {entry.normalizedQuery.q || 'All indexed text'} ·{' '}
+                    <p className="break-words text-sm font-medium text-foreground">
+                      {entry.normalizedQuery.q || 'All indexed text'} &middot;{' '}
                       {entry.normalizedQuery.conditions.length} filters
                     </p>
                     <time
@@ -208,16 +244,24 @@ export function Overview() {
           <Link
             href="/history"
             prefetch={false}
-            className="inline-flex min-h-11 items-center text-sm text-primary underline"
+            className="mt-auto inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline"
           >
             Open search history to run again
+            <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </section>
         <section
           aria-label="Saved view shortcuts"
-          className="min-w-0 space-y-4 rounded-xl border border-border bg-surface p-5"
+          className="flex min-w-0 flex-col space-y-4 rounded-2xl border border-slate-200/90 bg-surface p-5 shadow-2xs dark:border-border"
         >
-          <h2 className="text-lg font-semibold">Available saved views</h2>
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#0f766e]/20 bg-[#f0fdfa] text-[#0f766e] dark:border-teal-500/30 dark:bg-teal-950/60 dark:text-teal-400">
+              <Bookmark size={16} aria-hidden="true" />
+            </div>
+            <h2 className="text-lg font-semibold text-[#0b1c30] dark:text-slate-100">
+              Available saved views
+            </h2>
+          </div>
           {views.isError ? (
             <DataFailure
               error={views.error}
@@ -230,13 +274,15 @@ export function Overview() {
           ) : (
             <>
               {!views.currentData.data.length && (
-                <p>No saved views are available yet.</p>
+                <p className="text-sm text-muted-foreground">
+                  No saved views are available yet.
+                </p>
               )}
               <ul className="space-y-3">
                 {views.currentData.data.slice(0, 5).map((view) => (
                   <li
                     key={view.id}
-                    className="break-words border-b border-border pb-3 text-sm"
+                    className="break-words border-b border-border/70 pb-3 text-sm font-medium text-foreground last:border-0 last:pb-0"
                   >
                     {view.name}
                   </li>
@@ -247,9 +293,10 @@ export function Overview() {
           <Link
             href="/saved-views"
             prefetch={false}
-            className="inline-flex min-h-11 items-center text-sm text-primary underline"
+            className="mt-auto inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline"
           >
             Open saved views
+            <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </section>
       </div>

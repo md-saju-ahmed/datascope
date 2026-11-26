@@ -1,4 +1,18 @@
-import { test, expect, type BrowserContext, type Page } from '@playwright/test';
+import {
+  test,
+  expect,
+  type BrowserContext,
+  type Locator,
+  type Page,
+} from '@playwright/test';
+async function choose(trigger: Locator, value: string) {
+  await trigger.click();
+  await trigger
+    .page()
+    .getByRole('listbox')
+    .locator(`[role="option"][data-value="${value}"]`)
+    .click();
+}
 import {
   csrfResponseSchema,
   searchResponseSchema,
@@ -67,12 +81,14 @@ async function condition(
   await dialog
     .getByRole('button', { name: 'Add condition', exact: true })
     .click();
-  await dialog
-    .getByLabel(`Field ${String(index)}`, { exact: true })
-    .selectOption(field);
-  await dialog
-    .getByLabel(`Operator ${String(index)}`, { exact: true })
-    .selectOption(op);
+  await choose(
+    dialog.getByLabel(`Field ${String(index)}`, { exact: true }),
+    field,
+  );
+  await choose(
+    dialog.getByLabel(`Operator ${String(index)}`, { exact: true }),
+    op,
+  );
   if (Array.isArray(value)) {
     await dialog
       .getByLabel(
@@ -514,13 +530,9 @@ test('FE09 real create/edit/share/revoke/delete; shared advanced Viewer explicit
   await dialog
     .getByLabel('View name', { exact: true })
     .fill('Updated verified view');
-  await dialog
-    .getByLabel('Saved page size', { exact: true })
-    .selectOption('25');
+  await choose(dialog.getByLabel('Saved page size', { exact: true }), '25');
   await dialog.getByLabel('Value 3', { exact: true }).fill('15000');
-  await dialog
-    .getByLabel('Add saved sort', { exact: true })
-    .selectOption('revenue');
+  await choose(dialog.getByLabel('Add saved sort', { exact: true }), 'revenue');
   await dialog
     .getByRole('button', { name: 'Save changes', exact: true })
     .click();

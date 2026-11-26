@@ -25,6 +25,13 @@ import { savedViewsSlice } from '@/store/slices/saved-views-slice';
 import { DataFailure, DataLoading } from '@/features/datasets/data-state';
 import { Button } from '@/components/ui/button';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
   ConditionEditor,
   controlClass,
 } from '@/features/explorer/condition-editor';
@@ -46,10 +53,15 @@ export function SavedViewLibrary() {
   const user = useAppSelector((s) => s.auth.user);
   return (
     <section className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
+      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
         <div>
-          <h1 className="text-2xl font-semibold">Saved Views</h1>
-          <p className="mt-3 text-muted-foreground">
+          <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-primary">
+            Workspace Views
+          </p>
+          <h1 className="text-2xl font-semibold tracking-tight text-[#0b1c30] dark:text-foreground sm:text-3xl">
+            Saved Views
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
             Open saved searches or manage views you own. Dataset access is
             always checked separately.
           </p>
@@ -76,26 +88,28 @@ export function SavedViewLibrary() {
       ) : (
         <>
           {!result.currentData.data.length && (
-            <div className="space-y-3 rounded-xl border border-dashed border-border p-6">
-              <h2 className="font-semibold">No saved views available</h2>
+            <div className="space-y-3 rounded-2xl border border-dashed border-border bg-surface p-8 text-center">
+              <h2 className="font-semibold text-[#0b1c30] dark:text-foreground">
+                No saved views available
+              </h2>
               <p className="text-sm text-muted-foreground">
                 {user?.role === 'viewer'
                   ? 'An owner can share a view after you have dataset access.'
                   : 'Save an applied search from the Data Explorer.'}
               </p>
               <Link
-                className="inline-flex min-h-11 items-center text-primary underline"
+                className="inline-flex min-h-10 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
                 href="/search"
               >
                 Search datasets
               </Link>
             </div>
           )}
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid gap-5 xl:grid-cols-2">
             {result.currentData.data.map((view) => (
               <article
                 key={view.id}
-                className="min-w-0 space-y-4 rounded-xl border border-border bg-surface p-5"
+                className="min-w-0 space-y-4 rounded-2xl border border-border bg-surface p-6 shadow-2xs transition-colors hover:border-primary/30"
               >
                 <h2 className="break-words text-lg font-semibold">
                   {view.name}
@@ -496,44 +510,50 @@ function EditForm({
             </Button>
           </div>
         ))}
-        <label className="block text-sm">
-          Add saved sort
-          <select
-            aria-label="Add saved sort"
-            className={controlClass}
+        <div className="space-y-1.5 text-sm">
+          <span className="block text-xs font-medium text-muted-foreground">
+            Add saved sort
+          </span>
+          <Select
             value=""
             disabled={editor.config.sort.length === 3}
-            onChange={(event) => {
-              if (event.target.value)
+            onValueChange={(value) => {
+              if (value)
                 change({
                   ...editor.config,
                   sort: [
                     ...editor.config.sort,
-                    { field: event.target.value, direction: 'asc' },
+                    { field: value, direction: 'asc' },
                   ],
                 });
             }}
           >
-            <option value="">Choose field</option>
-            {[
-              { fieldKey: 'id', label: 'Record ID', isSortable: true },
-              ...fields.filter((f) => f.isVisible),
-            ]
-              .filter(
-                (f) =>
-                  f.isSortable &&
-                  !editor.config.sort.some((s) => s.field === f.fieldKey),
-              )
-              .map((f) => (
-                <option key={f.fieldKey} value={f.fieldKey}>
-                  {f.label}
-                </option>
-              ))}
-          </select>
-        </label>
+            <SelectTrigger aria-label="Add saved sort">
+              <SelectValue placeholder="Choose field" />
+            </SelectTrigger>
+            <SelectContent>
+              {[
+                { fieldKey: 'id', label: 'Record ID', isSortable: true },
+                ...fields.filter((f) => f.isVisible),
+              ]
+                .filter(
+                  (f) =>
+                    f.isSortable &&
+                    !editor.config.sort.some((s) => s.field === f.fieldKey),
+                )
+                .map((f) => (
+                  <SelectItem key={f.fieldKey} value={f.fieldKey}>
+                    {f.label}
+                  </SelectItem>
+                ))}
+            </SelectContent>
+          </Select>
+        </div>
       </fieldset>
-      <fieldset className="space-y-2 rounded-lg border border-border p-4">
-        <legend className="px-1 text-sm font-semibold">Visible columns</legend>
+      <fieldset className="space-y-2 rounded-xl border border-border bg-muted/40 p-4">
+        <legend className="rounded-md bg-surface px-2 py-0.5 text-xs font-semibold text-[#0b1c30] dark:text-foreground">
+          Visible columns
+        </legend>
         {[
           { fieldKey: 'id', label: 'Record ID' },
           ...fields.filter((f) => f.isVisible),
@@ -545,7 +565,7 @@ function EditForm({
           return (
             <label
               key={field.fieldKey}
-              className="flex min-h-11 items-center gap-3 text-sm"
+              className="flex min-h-10 items-center gap-3 text-sm"
             >
               <input
                 type="checkbox"
@@ -567,14 +587,14 @@ function EditForm({
           );
         })}
       </fieldset>
-      <label className="block text-sm">
-        Saved page size
-        <select
-          aria-label="Saved page size"
-          className={controlClass}
-          value={editor.config.pageSize}
-          onChange={(event) => {
-            const pageSize = Number(event.target.value);
+      <div className="space-y-1.5 text-sm">
+        <span className="block text-xs font-medium text-muted-foreground">
+          Saved page size
+        </span>
+        <Select
+          value={String(editor.config.pageSize)}
+          onValueChange={(value) => {
+            const pageSize = Number(value);
             if (
               pageSize === 10 ||
               pageSize === 25 ||
@@ -584,13 +604,18 @@ function EditForm({
               change({ ...editor.config, pageSize });
           }}
         >
-          {[10, 25, 50, 100].map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
-      </label>
+          <SelectTrigger aria-label="Saved page size">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {[10, 25, 50, 100].map((n) => (
+              <SelectItem key={n} value={String(n)}>
+                {n}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
       {invalid && (
         <p role="alert" className="text-sm text-destructive">
           Correct the values or obtain advanced authoring access before saving.

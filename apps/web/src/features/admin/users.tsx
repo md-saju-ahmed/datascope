@@ -12,6 +12,13 @@ import {
 import { useAppSelector } from '@/store/hooks';
 import { Button } from '@/components/ui/button';
 import { FormDialog } from '@/components/ui/form-dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { DataFailure, DataLoading } from '@/features/datasets/data-state';
 import { ActionForm, control } from '@/features/settings/form-support';
 type ManagedUser = ReturnType<typeof usersResponseSchema.parse>['data'][number];
@@ -23,22 +30,27 @@ export function UsersManager() {
   const result = useGetUsersQuery({ page, pageSize: 10, q });
   return (
     <section className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold">User management</h1>
-        <p className="mt-3 text-muted-foreground">
+      <header className="border-b border-border pb-6">
+        <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-primary">
+          Administration
+        </p>
+        <h1 className="text-2xl font-semibold tracking-tight text-[#0b1c30] dark:text-foreground sm:text-3xl">
+          User management
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
           Manage roles and enabled accounts. Dataset grants remain separate from
           roles.
         </p>
       </header>
       <form
-        className="flex flex-wrap items-end gap-3"
+        className="flex flex-wrap items-end gap-3 rounded-2xl border border-border bg-surface p-5 shadow-2xs"
         onSubmit={(e) => {
           e.preventDefault();
           setPage(1);
           setQ(draft.trim());
         }}
       >
-        <label className="min-w-0 flex-1 text-sm">
+        <label className="min-w-0 flex-1 text-sm font-medium text-[#0b1c30] dark:text-foreground">
           Search users by email
           <input
             className={control}
@@ -61,7 +73,11 @@ export function UsersManager() {
           Refresh users
         </Button>
       </form>
-      {message && <p role="status">{message}</p>}
+      {message && (
+        <p role="status" className="text-sm font-medium text-primary">
+          {message}
+        </p>
+      )}
       {result.isError ? (
         <DataFailure
           error={result.error}
@@ -74,18 +90,24 @@ export function UsersManager() {
       ) : (
         <>
           {!result.currentData.data.length && (
-            <p>No users match this search.</p>
+            <div className="rounded-2xl border border-dashed border-border bg-surface p-8 text-center text-sm text-muted-foreground">
+              No users match this search.
+            </div>
           )}
           <div className="grid gap-4 xl:grid-cols-2">
             {result.currentData.data.map((user) => (
               <article
                 key={user.id}
-                className="min-w-0 space-y-3 rounded-xl border border-border bg-surface p-5"
+                className="min-w-0 space-y-3 rounded-2xl border border-border bg-surface p-6 shadow-2xs transition-colors hover:border-primary/30"
               >
-                <h2 className="break-words font-semibold">{user.email}</h2>
-                <p className="text-sm">
-                  {user.role} · {user.isActive ? 'Enabled' : 'Disabled'}
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="break-words font-semibold text-[#0b1c30] dark:text-foreground">
+                    {user.email}
+                  </h2>
+                  <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-medium capitalize text-foreground">
+                    {user.role} · {user.isActive ? 'Enabled' : 'Disabled'}
+                  </span>
+                </div>
                 <p className="break-words text-xs text-muted-foreground">
                   User ID: {user.id}
                 </p>
@@ -175,24 +197,31 @@ function UserEditor({
           session. The server prevents removal of the final active Admin.
         </p>
       )}
-      <label htmlFor={roleId} className="block text-sm">
-        Role
-        <select
-          id={roleId}
-          aria-label="Role"
-          className={control}
+      <div className="space-y-1.5 text-sm">
+        <label
+          htmlFor={roleId}
+          className="block font-medium text-[#0b1c30] dark:text-foreground"
+        >
+          Role
+        </label>
+        <Select
           value={role}
-          onChange={(e) => {
-            setRole(currentUserSchema.shape.role.parse(e.target.value));
+          onValueChange={(value) => {
+            setRole(currentUserSchema.shape.role.parse(value));
           }}
         >
-          {['admin', 'analyst', 'viewer'].map((value) => (
-            <option key={value} value={value}>
-              {value}
-            </option>
-          ))}
-        </select>
-      </label>
+          <SelectTrigger id={roleId} aria-label="Role">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {['admin', 'analyst', 'viewer'].map((value) => (
+              <SelectItem key={value} value={value}>
+                {value}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
       <label className="flex min-h-11 items-center gap-3 text-sm">
         <input
           type="checkbox"

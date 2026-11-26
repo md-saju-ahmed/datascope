@@ -21,6 +21,13 @@ import {
 } from '@/store/api/datasets-api';
 import { Button } from '@/components/ui/button';
 import { FormDialog } from '@/components/ui/form-dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { DataFailure, DataLoading } from '@/features/datasets/data-state';
 import { ActionForm, control } from '@/features/settings/form-support';
 export function DatasetsManager() {
@@ -38,14 +45,19 @@ export function DatasetsManager() {
   };
   return (
     <section className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold">Dataset management</h1>
-        <p className="mt-3 text-muted-foreground">
+      <header className="border-b border-border pb-6">
+        <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-primary">
+          Administration
+        </p>
+        <h1 className="text-2xl font-semibold tracking-tight text-[#0b1c30] dark:text-foreground sm:text-3xl">
+          Dataset management
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
           Create and maintain dataset metadata. Record import and archival
           restoration are not supported.
         </p>
       </header>
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-surface p-5 shadow-2xs">
         <FormDialog
           title="Create dataset"
           description="Create an empty dataset with its name, source and metadata."
@@ -438,26 +450,31 @@ function FieldEditor({
           }}
         />
       </label>
-      <label className="block text-sm">
-        Data type
-        <select
-          aria-label="Data type"
-          className={control}
+      <div className="space-y-1.5 text-sm">
+        <span className="block font-medium text-[#0b1c30] dark:text-foreground">
+          Data type
+        </span>
+        <Select
           value={draft.dataType}
-          onChange={(e) => {
+          onValueChange={(value) => {
             setDraft({
               ...draft,
-              dataType: fieldDataTypeSchema.parse(e.target.value),
+              dataType: fieldDataTypeSchema.parse(value),
             });
           }}
         >
-          {fieldDataTypeSchema.options.map((type) => (
-            <option key={type} value={type}>
-              {type}
-            </option>
-          ))}
-        </select>
-      </label>
+          <SelectTrigger aria-label="Data type">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {fieldDataTypeSchema.options.map((type) => (
+              <SelectItem key={type} value={type}>
+                {type}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
       <label className="block text-sm">
         Operators
         <input

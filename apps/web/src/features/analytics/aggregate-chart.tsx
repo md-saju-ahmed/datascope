@@ -67,6 +67,7 @@ export default function AggregateChart({
         contentStyle={{
           background: 'var(--surface)',
           borderColor: 'var(--border)',
+          borderRadius: '0.75rem',
           color: 'var(--foreground)',
         }}
       />

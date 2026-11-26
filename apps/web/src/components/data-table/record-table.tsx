@@ -26,7 +26,9 @@ function Highlight({ value, term }: { value: unknown; term: string }) {
   ) : (
     <>
       {text.slice(0, index)}
-      <mark>{text.slice(index, index + term.length)}</mark>
+      <mark className="rounded-xs bg-primary/15 px-0.5 text-[#0b1c30] dark:bg-primary/25 dark:text-foreground">
+        {text.slice(index, index + term.length)}
+      </mark>
       {text.slice(index + term.length)}
     </>
   );
@@ -166,8 +168,8 @@ export function RecordTable({
   });
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-start gap-3 text-sm">
-        <span role="status">
+      <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+        <span role="status" className="font-medium text-foreground">
           {Object.keys(selection).filter((id) => selection[id]).length} selected
           on this page
         </span>
@@ -201,7 +203,7 @@ export function RecordTable({
         role="region"
         aria-label="Dataset records"
         tabIndex={0}
-        className="max-w-full overflow-x-auto rounded-lg border border-border bg-surface"
+        className="max-w-full overflow-x-auto rounded-2xl border border-border bg-surface shadow-2xs scrollbar-sleek"
       >
         <table
           className="table-fixed border-collapse text-left text-sm"
@@ -211,7 +213,7 @@ export function RecordTable({
             Current page of dataset records. Sorting and pagination run on the
             server.
           </caption>
-          <thead className="bg-muted/70">
+          <thead className="bg-muted/80 text-[#0b1c30] dark:text-foreground">
             {table.getHeaderGroups().map((group) => (
               <tr key={group.id}>
                 {group.headers.map((header) => (
@@ -219,7 +221,7 @@ export function RecordTable({
                     key={header.id}
                     scope="col"
                     style={{ width: header.getSize() }}
-                    className="relative border-b border-border p-3 font-medium"
+                    className="relative border-b border-border p-3 font-semibold"
                     aria-sort={
                       query.sort[0]?.field === header.column.id
                         ? query.sort[0].direction === 'asc'
@@ -280,7 +282,7 @@ export function RecordTable({
             {table.getRowModel().rows.map((row) => (
               <tr
                 key={row.id}
-                className="border-b border-border last:border-0 hover:bg-muted/40"
+                className="border-b border-border/80 transition-colors last:border-0 hover:bg-muted/60 data-[selected=true]:bg-primary/5"
                 data-selected={row.getIsSelected()}
               >
                 {row.getVisibleCells().map((cell) => (

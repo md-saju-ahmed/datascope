@@ -1,5 +1,19 @@
 import { readFile } from 'node:fs/promises';
-import { test, expect, type BrowserContext, type Page } from '@playwright/test';
+import {
+  test,
+  expect,
+  type BrowserContext,
+  type Locator,
+  type Page,
+} from '@playwright/test';
+async function choose(trigger: Locator, value: string) {
+  await trigger.click();
+  await trigger
+    .page()
+    .getByRole('listbox')
+    .locator(`[role="option"][data-value="${value}"]`)
+    .click();
+}
 import { csrfResponseSchema, viewResponseSchema } from '@datascope/contracts';
 const origin = 'http://localhost:3100';
 function required(key: string) {
@@ -192,7 +206,7 @@ test('FE12 Admin exports bounded 100-row page and selection clears on page, quer
 }) => {
   await signIn(context, 'admin');
   await open(page);
-  await page.getByLabel('Rows per page').selectOption('100');
+  await choose(page.getByLabel('Rows per page'), '100');
   await expect(page.locator('tbody tr')).toHaveCount(100);
   await page
     .getByRole('checkbox', { name: 'Select current page', exact: true })

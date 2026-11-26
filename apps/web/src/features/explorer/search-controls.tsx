@@ -169,7 +169,10 @@ export function SearchControls({
           Clear all
         </Button>
       </form>
-      <p id="search-coverage" className="text-xs text-muted-foreground">
+      <p
+        id="search-coverage"
+        className="text-xs leading-relaxed text-muted-foreground"
+      >
         Full-text search over indexed text fields:{' '}
         {fields
           .filter(
@@ -217,9 +220,9 @@ export function SearchControls({
           )}
         </div>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-40 bg-foreground/40" />
-          <Dialog.Content className="fixed inset-y-0 right-0 z-50 flex w-full max-w-2xl flex-col overflow-y-auto bg-surface p-5 shadow-xl sm:p-6">
-            <Dialog.Title className="text-xl font-semibold">
+          <Dialog.Overlay className="fixed inset-0 z-40 bg-[#0b1c30]/40 backdrop-blur-xs" />
+          <Dialog.Content className="fixed inset-y-0 right-0 z-50 flex w-full max-w-2xl flex-col overflow-y-auto border-l border-border bg-surface p-5 shadow-2xl scrollbar-sleek sm:p-6">
+            <Dialog.Title className="text-xl font-semibold text-[#0b1c30] dark:text-foreground">
               {builderAdvanced ? 'Advanced filters' : 'Basic filters'}
             </Dialog.Title>
             <Dialog.Description className="my-3 text-sm text-muted-foreground">
@@ -316,7 +319,7 @@ export function SearchControls({
         ))}
       </div>
       {pending && (
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="text-sm font-medium text-primary">
           Applying search...
         </p>
       )}

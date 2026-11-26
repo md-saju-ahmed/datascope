@@ -147,3 +147,11 @@
     transparent 72%
   );
 }
+
+/* Keep page scrolling enabled when non-modal Select dropdowns are open */
+body[data-select-scroll-unlocked][data-scroll-locked] {
+  overflow: visible !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+  pointer-events: auto !important;
+}
