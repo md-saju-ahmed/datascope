@@ -78,6 +78,7 @@ test('registration validates, creates Viewer without session, explicitly signs i
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).toHaveURL(/\/settings$/);
+  await expect(page.getByLabel('Table density')).toBeVisible();
   await page.getByRole('button', { name: 'Account menu', exact: true }).click();
   await expect(page.getByRole('menu').getByText(email)).toBeVisible();
   await expect(
@@ -128,6 +129,7 @@ test('login failure recovers, rejects malicious return path, restores valid sess
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto('/login?returnTo=%2Fsettings');
   await expect(page).toHaveURL(/\/settings$/);
+  await expect(page.getByLabel('Table density')).toBeVisible();
   await page.getByRole('button', { name: 'Account menu', exact: true }).click();
   await expect(
     page.getByRole('menu').getByText('analyst@fe01.test'),

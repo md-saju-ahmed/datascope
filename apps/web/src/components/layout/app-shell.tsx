@@ -17,25 +17,12 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
-  Sun,
-  Moon,
-  Monitor,
-  LogOut,
 } from 'lucide-react';
 import { useAppSelector } from '@/store/hooks';
 import { datasetSlice } from '@/store/slices/dataset-slice';
 import { authSlice } from '@/store/slices/auth-slice';
 import { Button } from '@/components/ui/button';
 import { Sheet } from '@/components/ui/sheet';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import {
   Tooltip,
   TooltipContent,
@@ -44,11 +31,8 @@ import {
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { PreferencesBridge } from '@/features/settings/preferences';
-import {
-  getStoredThemeMode,
-  setThemeMode,
-  type ThemeMode,
-} from './theme-toggle';
+import { ThemeDropdown } from './theme-toggle';
+import { UserAccountMenu } from './user-account-menu';
 import { Footer } from './footer';
 
 const SIDEBAR_STORAGE_KEY = 'datascope-sidebar-collapsed';
@@ -73,7 +57,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const [themeMode, setLocalThemeMode] = useState<ThemeMode>('system');
   const { signOut, pending: signingOut, error: signOutError } = useSignOut();
   const user = useAppSelector(authSlice.selectors.selectUser);
   const selectedDataset = useAppSelector(
@@ -91,16 +74,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     } catch {
       // Ignore storage access errors
     }
-    const syncTheme = () => {
-      setLocalThemeMode(getStoredThemeMode());
-    };
-    syncTheme();
-    window.addEventListener('datascope-theme-change', syncTheme);
-    window.addEventListener('storage', syncTheme);
-    return () => {
-      window.removeEventListener('datascope-theme-change', syncTheme);
-      window.removeEventListener('storage', syncTheme);
-    };
   }, []);
 
   function toggleSidebar() {
@@ -111,11 +84,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     } catch {
       // Ignore storage access errors
     }
-  }
-
-  function handleThemeChange(mode: ThemeMode) {
-    setLocalThemeMode(mode);
-    setThemeMode(mode);
   }
 
   if (!user)
@@ -132,7 +100,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
 
   const currentUser = user;
-  const avatarInitial = currentUser.email.charAt(0).toUpperCase() || 'U';
   const items = navigation.filter(
     (item) => item.href !== '/analytics' || currentUser.role !== 'viewer',
   );
@@ -382,114 +349,18 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
 
             <div className="flex items-center gap-2 sm:gap-2.5">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    aria-label="Theme menu"
-                    className="min-h-9 w-9 px-0 text-muted-foreground hover:text-foreground"
-                  >
-                    {themeMode === 'dark' ? (
-                      <Moon size={16} aria-hidden="true" />
-                    ) : themeMode === 'light' ? (
-                      <Sun size={16} aria-hidden="true" />
-                    ) : (
-                      <Monitor size={16} aria-hidden="true" />
-                    )}
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-40">
-                  <DropdownMenuRadioGroup
-                    value={themeMode}
-                    onValueChange={(value) => {
-                      if (
-                        value === 'light' ||
-                        value === 'dark' ||
-                        value === 'system'
-                      ) {
-                        handleThemeChange(value);
-                      }
-                    }}
-                  >
-                    <DropdownMenuRadioItem value="light">
-                      <Sun
-                        size={14}
-                        className="text-muted-foreground"
-                        aria-hidden="true"
-                      />
-                      <span>Light</span>
-                    </DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem value="dark">
-                      <Moon
-                        size={14}
-                        className="text-muted-foreground"
-                        aria-hidden="true"
-                      />
-                      <span>Dark</span>
-                    </DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem value="system">
-                      <Monitor
-                        size={14}
-                        className="text-muted-foreground"
-                        aria-hidden="true"
-                      />
-                      <span>System</span>
-                    </DropdownMenuRadioItem>
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    aria-label="Account menu"
-                    title={`${currentUser.email} (${currentUser.role})`}
-                    className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#0f766e]/25 bg-[#f0fdfa] text-sm font-semibold text-[#0f766e] shadow-2xs transition-colors hover:bg-[#ccfbf1]/60 focus-visible:outline-2 focus-visible:outline-ring dark:border-teal-500/35 dark:bg-teal-950/70 dark:text-teal-300 dark:hover:bg-teal-900/70"
-                  >
-                    {avatarInitial}
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64">
-                  <div className="px-2.5 py-2">
-                    <p className="text-xs font-medium text-muted-foreground">
-                      Signed in as
-                    </p>
-                    <p
-                      className="mt-0.5 truncate text-sm font-semibold text-[#0b1c30] dark:text-foreground"
-                      title={currentUser.email}
-                    >
-                      {currentUser.email}
-                    </p>
-                    <span className="mt-1.5 inline-flex items-center rounded-full border border-[#0f766e]/20 bg-[#f0fdfa] px-2 py-0.5 text-[11px] font-semibold capitalize text-[#0f766e] dark:border-teal-500/30 dark:bg-teal-950/60 dark:text-teal-300">
-                      {currentUser.role}
-                    </span>
-                  </div>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link href="/settings">
-                      <Settings
-                        size={15}
-                        className="text-muted-foreground"
-                        aria-hidden="true"
-                      />
-                      <span>Settings</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    disabled={signingOut}
-                    onSelect={() => {
-                      void signOut();
-                    }}
-                    className="text-destructive focus:text-destructive"
-                  >
-                    <LogOut size={15} aria-hidden="true" />
-                    <span>{signingOut ? 'Signing out…' : 'Sign out'}</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <ThemeDropdown />
+              <UserAccountMenu
+                email={currentUser.email}
+                role={currentUser.role}
+                links={[
+                  { href: '/settings', label: 'Settings', icon: Settings },
+                ]}
+                signingOut={signingOut}
+                onSignOut={() => {
+                  void signOut();
+                }}
+              />
             </div>
           </header>
 

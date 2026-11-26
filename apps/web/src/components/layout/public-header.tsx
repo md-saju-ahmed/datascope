@@ -1,6 +1,7 @@
 'use client';
 
-import { ThemeToggle } from '@/components/layout/theme-toggle';
+import { ThemeDropdown } from '@/components/layout/theme-toggle';
+import { UserAccountMenu } from '@/components/layout/user-account-menu';
 import { Button } from '@/components/ui/button';
 import { Sheet } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
@@ -12,6 +13,7 @@ import {
   LogOut,
   Menu,
   Search,
+  Settings,
   User,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -106,47 +108,26 @@ export function PublicHeader({ user }: { user: CurrentUser | null }) {
             })}
           </div>
 
-          <div className="flex shrink-0 items-center gap-3 whitespace-nowrap lg:gap-5">
+          <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+            <ThemeDropdown />
+
             {user ? (
-              <div className="flex items-center gap-2.5 lg:gap-3">
-                <div className="flex items-center gap-1.5 rounded-full border border-border bg-muted/40 px-3 py-1 text-xs text-muted-foreground">
-                  <User
-                    size={13}
-                    className="text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  <span
-                    className="max-w-32 truncate font-medium text-foreground lg:max-w-44"
-                    title={user.email}
-                  >
-                    {user.email}
-                  </span>
-                  <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
-                    {user.role}
-                  </span>
-                </div>
-                <Link
-                  href="/dashboard"
-                  className="group inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-lg bg-[#0f766e] px-3.5 py-2 text-[14px] font-semibold text-white shadow-xs transition-all hover:bg-[#115e59] hover:shadow-sm dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary-hover"
-                >
-                  Dashboard
-                  <ArrowRight
-                    size={14}
-                    className="ml-1.5 transition-transform group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-                <Button
-                  variant="outline"
-                  disabled={signingOut}
-                  onClick={() => {
-                    void handleSignOut();
-                  }}
-                  className="min-h-9 cursor-pointer whitespace-nowrap px-3"
-                >
-                  {signingOut ? 'Signing out…' : 'Sign out'}
-                </Button>
-              </div>
+              <UserAccountMenu
+                email={user.email}
+                role={user.role}
+                links={[
+                  {
+                    href: '/dashboard',
+                    label: 'Dashboard',
+                    icon: LayoutDashboard,
+                  },
+                  { href: '/settings', label: 'Settings', icon: Settings },
+                ]}
+                signingOut={signingOut}
+                onSignOut={() => {
+                  void handleSignOut();
+                }}
+              />
             ) : (
               <div className="flex items-center gap-4 lg:gap-5">
                 <Link
@@ -168,14 +149,12 @@ export function PublicHeader({ user }: { user: CurrentUser | null }) {
                 </Link>
               </div>
             )}
-
-            <ThemeToggle />
           </div>
         </nav>
 
         {/* Mobile Navigation Header Controls */}
         <div className="flex items-center gap-2 md:hidden">
-          <ThemeToggle />
+          <ThemeDropdown />
           <Sheet
             open={open}
             onOpenChange={setOpen}

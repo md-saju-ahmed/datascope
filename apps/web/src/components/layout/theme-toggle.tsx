@@ -1,8 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
+import { Monitor, Moon, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
@@ -186,5 +193,80 @@ export function ThemeSelector() {
         </button>
       ))}
     </div>
+  );
+}
+
+/** Icon-only navbar dropdown for selecting Light, Dark, or System theme mode. */
+export function ThemeDropdown() {
+  const [mode, setMode] = useState<ThemeMode>('system');
+
+  useEffect(() => {
+    const syncTheme = () => {
+      setMode(getStoredThemeMode());
+    };
+    syncTheme();
+    window.addEventListener('datascope-theme-change', syncTheme);
+    window.addEventListener('storage', syncTheme);
+    return () => {
+      window.removeEventListener('datascope-theme-change', syncTheme);
+      window.removeEventListener('storage', syncTheme);
+    };
+  }, []);
+
+  const handleChange = (next: string) => {
+    if (next === 'light' || next === 'dark' || next === 'system') {
+      setMode(next);
+      setThemeMode(next);
+    }
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          aria-label="Theme menu"
+          title="Theme"
+          className="min-h-9 w-9 px-0 text-muted-foreground hover:text-foreground"
+        >
+          {mode === 'dark' ? (
+            <Moon size={16} aria-hidden="true" />
+          ) : mode === 'light' ? (
+            <Sun size={16} aria-hidden="true" />
+          ) : (
+            <Monitor size={16} aria-hidden="true" />
+          )}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-40">
+        <DropdownMenuRadioGroup value={mode} onValueChange={handleChange}>
+          <DropdownMenuRadioItem value="light">
+            <Sun
+              size={14}
+              className="text-muted-foreground"
+              aria-hidden="true"
+            />
+            <span>Light</span>
+          </DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="dark">
+            <Moon
+              size={14}
+              className="text-muted-foreground"
+              aria-hidden="true"
+            />
+            <span>Dark</span>
+          </DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="system">
+            <Monitor
+              size={14}
+              className="text-muted-foreground"
+              aria-hidden="true"
+            />
+            <span>System</span>
+          </DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

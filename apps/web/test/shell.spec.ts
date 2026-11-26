@@ -98,21 +98,20 @@ test('public navbar updates after login and provides responsive mobile navigatio
       .getByRole('navigation', { name: 'Public Navigation' })
       .getByRole('link', { name: 'Sign in' }),
   ).toHaveCount(0);
+  await page
+    .getByRole('navigation', { name: 'Public Navigation' })
+    .getByRole('button', { name: 'Account menu', exact: true })
+    .click();
   await expect(
-    page
-      .getByRole('navigation', { name: 'Public Navigation' })
-      .getByRole('link', { name: 'Dashboard' }),
+    page.getByRole('menu').getByRole('menuitem', { name: 'Dashboard' }),
   ).toBeVisible();
   await expect(
-    page
-      .getByRole('navigation', { name: 'Public Navigation' })
-      .getByRole('button', { name: 'Sign out' }),
+    page.getByRole('menu').getByRole('menuitem', { name: 'Sign out' }),
   ).toBeVisible();
   await expect(
-    page
-      .getByRole('navigation', { name: 'Public Navigation' })
-      .getByText('viewer@fe01.test'),
+    page.getByRole('menu').getByText('viewer@fe01.test'),
   ).toBeVisible();
+  await page.keyboard.press('Escape');
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
