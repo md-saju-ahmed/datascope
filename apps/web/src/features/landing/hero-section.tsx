@@ -1,5 +1,5 @@
 import type { CurrentUser } from '@datascope/contracts';
-import { ArrowRight, Check, Image as ImageIcon } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import Link from 'next/link';
 
 const heroHighlights = [
@@ -107,25 +107,15 @@ export function HeroSection({ user }: { user: CurrentUser | null }) {
           </div>
         </div>
 
-        {/* Blank Image Demo Placeholder Showcase Below */}
+        {/* Workspace Preview Showcase Below */}
         <div id="preview" className="mx-auto mt-14 max-w-5xl scroll-mt-24">
           <div className="rounded-t-2xl border-x border-t border-b-0 border-slate-200/90 bg-gradient-to-b from-slate-200/70 to-slate-200/25 px-2 pt-2 pb-0 shadow-lg dark:border-slate-800 dark:from-slate-800/70 dark:to-slate-900/40">
-            <div
-              role="img"
-              aria-label="DataScope workspace demo preview placeholder"
-              className="flex aspect-[16/9] w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-t-xl rounded-b-none border-x border-t border-b-0 border-dashed border-slate-200 bg-white/95 p-8 text-center dark:border-slate-800 dark:bg-slate-950/90"
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50 text-slate-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-500">
-                <ImageIcon size={22} aria-hidden="true" />
-              </div>
-              <div className="space-y-1">
-                <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
-                  Workspace Preview Image
-                </p>
-                <p className="text-xs text-slate-400 dark:text-slate-500">
-                  16:9 demo screenshot placeholder
-                </p>
-              </div>
+            <div className="overflow-hidden rounded-t-xl rounded-b-none border-x border-t border-b-0 border-slate-200/90 bg-white dark:border-slate-800 dark:bg-slate-950">
+              <img
+                src="/datascope-dashboard.webp"
+                alt="DataScope Data Explorer workspace showing Business Directory search, applied filters, and dataset controls"
+                className="block aspect-[16/9] w-full object-cover object-top"
+              />
             </div>
           </div>
         </div>
