@@ -129,3 +129,21 @@
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
+
+.hero-glow {
+  background: radial-gradient(
+    circle at 75% 35%,
+    rgba(15, 118, 110, 0.12) 0%,
+    rgba(20, 184, 166, 0.05) 35%,
+    transparent 70%
+  );
+}
+
+.dark .hero-glow {
+  background: radial-gradient(
+    circle at 75% 35%,
+    rgba(20, 184, 166, 0.16) 0%,
+    rgba(15, 118, 110, 0.06) 38%,
+    transparent 72%
+  );
+}

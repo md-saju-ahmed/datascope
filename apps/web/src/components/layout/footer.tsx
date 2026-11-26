@@ -22,15 +22,6 @@ const socialLinks: readonly SocialLink[] = [
     ),
   },
   {
-    name: 'X',
-    href: 'https://x.com',
-    icon: (props: SVGProps<SVGSVGElement>) => (
-      <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
-        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-      </svg>
-    ),
-  },
-  {
     name: 'LinkedIn',
     href: 'https://linkedin.com',
     icon: (props: SVGProps<SVGSVGElement>) => (
@@ -39,37 +30,64 @@ const socialLinks: readonly SocialLink[] = [
       </svg>
     ),
   },
+  {
+    name: 'YouTube',
+    href: 'https://youtube.com',
+    icon: (props: SVGProps<SVGSVGElement>) => (
+      <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+      </svg>
+    ),
+  },
 ];
 
 export function Footer({
+  variant = 'default',
   className,
   containerClassName,
 }: {
+  variant?: 'default' | 'landing';
   className?: string;
   containerClassName?: string;
 }) {
+  const isLanding = variant === 'landing';
+
   return (
     <footer
       className={cn(
-        'border-t border-border bg-surface text-xs text-muted-foreground',
+        isLanding
+          ? 'border-t border-slate-800 bg-[#0b1c30] py-8 text-slate-400'
+          : 'border-t border-border bg-surface text-xs text-muted-foreground',
         className,
       )}
     >
       <div
         className={cn(
-          'mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-6 sm:flex-row sm:px-6 lg:px-8',
+          isLanding
+            ? 'mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-4 px-6 sm:flex-row'
+            : 'mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-6 sm:flex-row sm:px-6 lg:px-8',
           containerClassName,
         )}
       >
         {/* Left side: Copyright notice */}
-        <div className="text-center sm:text-left">
+        <div
+          className={cn(
+            'text-center sm:text-left',
+            isLanding && 'text-sm font-normal text-slate-300',
+          )}
+        >
           <span>
             &copy; {new Date().getFullYear()} DataScope. All rights reserved.
           </span>
         </div>
 
         {/* Right side: Social links */}
-        <div className="flex items-center gap-2">
+        <div
+          className={cn(
+            'flex items-center',
+            isLanding ? 'gap-6 text-slate-300' : 'gap-2',
+          )}
+        >
           {socialLinks.map(({ name, href, icon: Icon }) => (
             <a
               key={name}
@@ -77,9 +95,17 @@ export function Footer({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={name}
-              className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              title={name}
+              className={cn(
+                isLanding
+                  ? 'transition-colors hover:text-[#2dd4bf]'
+                  : 'flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
+              )}
             >
-              <Icon className="h-4 w-4" aria-hidden="true" />
+              <Icon
+                className={isLanding ? 'h-5 w-5' : 'h-4 w-4'}
+                aria-hidden="true"
+              />
             </a>
           ))}
         </div>
